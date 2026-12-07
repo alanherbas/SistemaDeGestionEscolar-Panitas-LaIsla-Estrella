@@ -1,25 +1,49 @@
 @page
-@{
-    ViewData["Title"] = "Gestión de préstamos";
-    ViewData["Seccion"] = "Biblioteca";
-}
+@model global::Estrella.Web.Pages.Estrella.PrestamosModel
+@{ ViewData["Title"] = "Gestión de préstamos"; ViewData["Seccion"] = "Biblioteca"; }
 <div class="page-titlebar">
-    <partial name="_Cabecera" model='new Cabecera("Gestión de préstamos", "Consulta operativa de préstamos, fechas previstas y ejemplares entregados.")' />
-    <a class="button button-secondary" asp-page="/Estrella/Devoluciones">Ir a devoluciones <sge-icon name="arrow_forward" /></a>
+    <partial name="_Cabecera" model='new Cabecera("Gestión de préstamos", "Consulta préstamos y registra la entrega física de ejemplares.")' />
+    <a class="button button-secondary" asp-page="/Estrella/Solicitudes/Index">Solicitudes</a>
 </div>
+@if (TempData["Entrega"] is string aviso) { <p class="card section-card" role="status">@aviso</p> }
 <div class="content-with-detail">
-    <section class="card section-card">
-        <h2>Préstamos registrados</h2>
-        <fieldset class="form-grid" disabled>
-            <div class="field"><label for="busqueda">Buscar préstamo</label><input id="busqueda" type="search" /></div>
-            <div class="field"><label for="estado">Estado</label><select id="estado"><option>Todos</option><option>Prestado</option>
-                <option>Devuelto parcialmente</option><option>Devuelto</option><option>Vencido</option></select></div>
-        </fieldset>
-        <partial name="_Estado" model='PanelEstado.Pendiente("CU02 conectará este listado y el enlace a devoluciones por préstamo.")' />
-    </section>
-    <section class="card section-card">
-        <h2>Detalle del préstamo</h2>
-        <p>Ejemplares, prestatario y fecha prevista estarán disponibles en CU02.</p>
-        <button type="button" class="button button-secondary" disabled>Ver ejemplares</button>
-    </section>
-</div>
+<section class="card section-card">
+<h2>Préstamos registrados</h2>
+<form method="get" class="form-grid">
+<div class="field"><label asp-for="Buscar">Buscar préstamo</label><input asp-for="Buscar" placeholder="Número, persona, recurso o inventario" /></div>
+<div class="field"><label asp-for="Estado">Estado</label><select asp-for="Estado"><option value="">Todos</option><option>Prestado</option><option>Vencido</option><option value="DevueltoParcial">Devuelto parcialmente</option><option>Devuelto</option></select></div>
+<button class="button button-primary">Buscar</button>
+</form>
+@if (Model.Filas.Count == 0) { <p>No se encontraron préstamos.</p> }
+else {
+<table><thead><tr><th>Préstamo</th><th>Prestatario</th><th>Devolución prevista</th><th>Estado</th></tr></thead><tbody>
+@foreach (var p in Model.Filas) {
+<tr><td><a asp-route-prestamo="@p.IdPrestamo" asp-route-Buscar="@Model.Buscar" asp-route-Estado="@Model.Estado">#@p.IdPrestamo</a></td><td>@p.IdPersonaPrestatarioNavigation.Nombres @p.IdPersonaPrestatarioNavigation.Apellidos</td><td>@p.FechaDevolucionPrevista.ToString("dd/MM/yyyy HH:mm")</td><td>@p.Estado</td></tr>
+}
+</tbody></table>
+}
+<h2>Solicitudes aprobadas sin entregar</h2>
+@if (Model.Aprobadas.Count == 0) { <p>No hay entregas pendientes.</p> }
+@foreach (var s in Model.Aprobadas) {
+<p><a asp-route-solicitud="@s.IdSolicitud">Preparar entrega #@s.IdSolicitud</a> · @s.IdPersonaSolicitanteNavigation.Apellidos · @s.IdRecursoNavigation.Nombre</p>
+}
+</section>
+<section class="card section-card">
+@if (Model.Seleccion is { } s1) {
+<h2>Entrega de la solicitud #@s1.IdSolicitud</h2>
+<p>@s1.IdPersonaSolicitanteNavigation.Nombres @s1.IdPersonaSolicitanteNavigation.Apellidos · @s1.IdRecursoNavigation.Nombre</p>
+<p>@s1.TipoPrestamo · @s1.FechaInicioUso.ToString("dd/MM/yyyy HH:mm") – @s1.FechaFinSolicitada.ToString("dd/MM/yyyy HH:mm")</p>
+<form method="post" asp-page-handler="Entregar" class="stack">
+<input type="hidden" name="solicitud" value="@s1.IdSolicitud" />
+<fieldset><legend>Selecciona @s1.CantidadAprobada ejemplar(es) por código</legend>
+@foreach (var e in Model.Unidades) { <div><label><input type="checkbox" name="ejemplares" value="@e.IdEjemplar" /> @e.CodigoInventario</label></div> }
+</fieldset><button class="button button-primary">Confirmar entrega física</button></form>
+} else if (Model.Detalle is { } d) {
+<h2>Detalle del préstamo #@d.IdPrestamo</h2>
+<p>@d.IdPersonaPrestatarioNavigation.Nombres @d.IdPersonaPrestatarioNavigation.Apellidos · @d.Estado</p>
+<p>Entrega: @d.FechaPrestamo.ToString("dd/MM/yyyy HH:mm")<br/>Devolución prevista: @d.FechaDevolucionPrevista.ToString("dd/MM/yyyy HH:mm")</p>
+<ul>@foreach(var item in d.DetallePrestamo) { <li>@item.IdEjemplarNavigation.CodigoInventario · @item.IdEjemplarNavigation.IdRecursoNavigation.Nombre</li> }</ul>
+<a class="button button-secondary" asp-page="/Estrella/Devoluciones" asp-route-idPrestamo="@d.IdPrestamo">Ver devolución de este préstamo</a>
+} else { <h2>Detalle del préstamo</h2><p>Selecciona un préstamo para consultar sus ejemplares o una solicitud aprobada para registrar la entrega.</p> }
+</section></div>
+
