@@ -1,18 +1,18 @@
 # Grupo Estrella · Sistema de Gestión Escolar
 
-Base de gestión de libros y recursos didácticos de la Unidad Educativa Simón Bolívar. Incluye inicio y cierre de sesión con SQL Server, inventario, catálogo y navegación de P01 a P16. Los CU04, CU05 y CU07 incorporan historial de préstamos, estadísticas de uso y alertas. Las operaciones pendientes de otros CU se indican en la matriz de pantallas.
+Módulo de gestión de libros y recursos didácticos de la Unidad Educativa Simón Bolívar. Incluye inicio de sesión con SQL Server, inventario, solicitudes, devoluciones, historial de préstamos, estadísticas, restricciones y alertas. La matriz indica el alcance de cada pantalla.
 
 ## Abrir y ejecutar
 
-1. Abre [GrupoEstrella.sln](GrupoEstrella.sln) en Visual Studio 2026 con la carga **ASP.NET y desarrollo web**. Selecciona `Estrella.Web` como proyecto de inicio.
+1. Abre [SistemaDeGestionEscolar.slnx](SistemaDeGestionEscolar.slnx) en Visual Studio 2026 con la carga **ASP.NET y desarrollo web**. Selecciona `SistemaDeGestionEscolar` como proyecto de inicio.
 2. Configura la conexión a una instancia que ya tenga `GestionEscolar3Grupos`. Desde Visual Studio puedes abrir **Administrar secretos de usuario** en el proyecto web. Desde PowerShell, ejecuta lo siguiente en la raíz.
 
    ```powershell
    dotnet --info
-   dotnet restore GrupoEstrella.sln
-   dotnet build GrupoEstrella.sln --no-restore
-   dotnet user-secrets set 'ConnectionStrings:GestionEscolar' 'Server=<INSTANCIA_SQL>;Database=GestionEscolar3Grupos;Integrated Security=True;Encrypt=True' --project src/Estrella.Web
-   dotnet run --project src/Estrella.Web --launch-profile Estrella.Web
+   dotnet restore SistemaDeGestionEscolar.slnx
+   dotnet build SistemaDeGestionEscolar.slnx --no-restore
+   dotnet user-secrets set 'ConnectionStrings:GestionEscolar' 'Server=<INSTANCIA_SQL>;Database=GestionEscolar3Grupos;Integrated Security=True;Encrypt=True' --project SistemaDeGestionEscolar
+   dotnet run --project SistemaDeGestionEscolar --launch-profile Estrella.Web
    ```
 
 3. Abre [el perfil HTTPS](https://localhost:7148/Cuenta/IniciarSesion). El perfil `Estrella.Web` carga `Development` y redirige desde `http://localhost:5148`. Si falta el certificado de desarrollo, en tu equipo puedes ejecutarlo con `dotnet dev-certs https --trust`.
@@ -22,7 +22,7 @@ La base se probó con .NET SDK **10.0.401**, Visual Studio Community 2026 **18.1
 La alternativa para el host es la variable de entorno `ConnectionStrings__GestionEscolar`. Para autenticación SQL suministra `User ID` y `Password` desde la configuración privada del entorno. Usa un certificado de servidor de confianza con `Encrypt=True`. Para una instancia LocalDB de desarrollo con certificado local, el ejemplo integrado probado es el siguiente. [Configuración de secretos en desarrollo](https://learn.microsoft.com/aspnet/core/security/app-secrets?view=aspnetcore-10.0).
 
 ```powershell
-dotnet user-secrets set 'ConnectionStrings:GestionEscolar' 'Server=(localdb)\MSSQLLocalDB;Database=GestionEscolar3Grupos;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;Connect Timeout=5' --project src/Estrella.Web
+dotnet user-secrets set 'ConnectionStrings:GestionEscolar' 'Server=(localdb)\MSSQLLocalDB;Database=GestionEscolar3Grupos;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;Connect Timeout=5' --project SistemaDeGestionEscolar
 sqlcmd -S '(localdb)\MSSQLLocalDB' -E -C -b -d GestionEscolar3Grupos -Q "SELECT DB_NAME() AS Base, COUNT(*) AS Recursos FROM dbo.vw_RecursoDisponibilidad;"
 ```
 
@@ -30,9 +30,9 @@ sqlcmd -S '(localdb)\MSSQLLocalDB' -E -C -b -d GestionEscolar3Grupos -Q "SELECT 
 
 ## Modelo DB-first
 
-- `Estrella.Application` define los contratos de lectura, los DTO, la validación de filtros y las reglas de acceso. Depende de .NET.
-- `Estrella.Infrastructure` consulta SQL Server mediante `GestionEscolarContext`. `Datos/Entidades` y `Datos/GestionEscolarContext.cs` son la salida de ingeniería inversa. `GestionEscolarContext.Esquema.cs` fija `dbo`. Los adaptadores y las proyecciones tienen sus propios archivos.
-- `Estrella.Web` registra la infraestructura, Razor Pages y los controladores con `ApiController`. P03, P05 y las consultas JSON comparten `ConsultaRecursos`.
+- El proyecto único `SistemaDeGestionEscolar` sigue la estructura de `main`. `Servicios` reúne contratos, DTO, validación y lógica de aplicación. `Program.cs` registra los servicios y la infraestructura.
+- `Datos` contiene la conexión y las consultas SQL. `Datos/Entidades` y `Datos/GestionEscolarContext.cs` son la salida de ingeniería inversa. `GestionEscolarContext.Esquema.cs` fija `dbo`.
+- `Pages`, `Seguridad` y `wwwroot` alojan las vistas Razor, el acceso y los recursos estáticos. `Controllers/Api` conserva los controladores JSON. P03, P05 y las consultas JSON comparten `ConsultaRecursos`.
 
 En la base inicial se contrastaron 21 tablas en LocalDB (columnas, nulabilidad, longitudes, valores predeterminados, claves, índices únicos y restricciones) y las dos definiciones de vistas con el DDL adjunto. Coincidieron los elementos del modelo seleccionado. Las tablas y vistas de Estrella materializan las especializaciones de `Recurso` mediante FK y PK compartidas, con libros y materiales en tablas propias. Se incluye `AreaAcademica` para conservar la relación de `Materia` y `GestionAcademica` para la cabecera. CU05 incorpora `Inscripcion`, `Paralelo` y `Curso` por ingeniería inversa para buscar el curso correspondiente a la fecha del préstamo. `Docente`, `Periodo` y `Turno` quedan para los flujos que necesiten consultar esas tablas. La vista de disponibilidad cuenta como total todos los ejemplares salvo `Baja` y como disponibles los que están en `Disponible`. Los estados `Perdido` y `Danado` siguen contando en el total. La interfaz traduce las etiquetas y conserva los valores SQL en los DTO.
 
@@ -56,7 +56,7 @@ $objetos = @(
 )
 $tablas = foreach ($objeto in $objetos) { '--table'; "dbo.$objeto" }
 dotnet ef dbcontext scaffold 'Name=ConnectionStrings:GestionEscolar' Microsoft.EntityFrameworkCore.SqlServer `
-  --project src/Estrella.Infrastructure --startup-project src/Estrella.Web `
+  --project SistemaDeGestionEscolar --startup-project SistemaDeGestionEscolar `
   --context GestionEscolarContext --context-dir Datos --output-dir Datos/Entidades `
   --context-namespace Estrella.Infrastructure.Datos --namespace Estrella.Infrastructure.Datos.Entidades `
   --no-onconfiguring --no-pluralize --force @tablas
@@ -75,7 +75,7 @@ P01 acepta usuario o correo. Busca en `Usuario` y `Persona` antes de validar la 
 En una instancia del equipo que aún no tenga las cuentas, ejecuta el alta en una terminal interactiva. Sustituye el nombre de servidor por el mismo valor que configuraste en la conexión.
 
 ```powershell
-dotnet run --project src/Estrella.Web --launch-profile Estrella.Web -- --aprovisionar-cuentas --servidor '(localdb)\MSSQLLocalDB'
+dotnet run --project SistemaDeGestionEscolar --launch-profile Estrella.Web -- --aprovisionar-cuentas --servidor '(localdb)\MSSQLLocalDB'
 ```
 
 El comando consulta el destino antes de pedir contraseñas. Cada cuenta faltante requiere una clave temporal distinta de 16 a 256 caracteres por entrada oculta, en el orden Estudiante, Director y Bibliotecario. Para una integración con tu gestor local usa `--entrada-redirigida` y entrega una línea de entrada por cuenta faltante, en ese mismo orden. El alta enlaza perfiles y personas en una transacción. Si ya existen las tres cuentas completas, termina sin pedir claves. Una colisión, un perfil incompleto o la ausencia de un rol detiene el alta. Pasa las claves al equipo por un gestor de secretos compartido o un canal privado.
@@ -92,7 +92,7 @@ Para probar P01, abre una ventana privada por rol, inicia sesión, verifica el d
 
 ## Pantallas y responsables
 
-**E** = Estudiante, **D** = Director, **B** = Bibliotecario. Docente se integra en una fase posterior.
+**E** = Estudiante, **D** = Director, **B** = Bibliotecario. Los accesos de Docente se indican por pantalla.
 
 | Pantalla | Responsable | Ruta | Acceso y estado |
 | --- | --- | --- | --- |
@@ -100,16 +100,16 @@ Para probar P01, abre una ventana privada por rol, inicia sesión, verifica el d
 | P02 · Dashboard administrativo | Base común | `/` | D/B · Accesos de Estrella y gestión vigente. Inscripciones y paneles por integrar |
 | P03 · Gestión de recursos (CU01) | Fabio Mateo Gorena Orellana | `/Estrella/Recursos` | D/B · Inventario y disponibilidad SQL. B · Enlace a modificar |
 | P04 · Registrar y modificar recurso (CU01) | Fabio Mateo Gorena Orellana | `/Estrella/Recursos/Formulario/{id?}` | D/B · Ficha y ejemplares en SQL. B · Alta, modificación, cambio de estado y baja lógica, alta y estado de ejemplares, con auditoría |
-| P05 · Catálogo de recursos disponibles | Susan Dilana Romero Valdez | `/Estrella/Catalogo` | E · Catálogo SQL. La pestaña Mis solicitudes queda pendiente |
-| P06 · Solicitar recurso (CU02) | Susan Dilana Romero Valdez | `/Estrella/Solicitudes/Nueva/{idRecurso}` | E · Ficha SQL. Envío pendiente |
-| P07 · Gestión de solicitudes (CU02) | Susan Dilana Romero Valdez | `/Estrella/Solicitudes` | B · Bandejas y operaciones pendientes. Enlace a P08 |
+| P05 · Catálogo de recursos disponibles | Susan Dilana Romero Valdez | `/Estrella/Catalogo` | E y Docente · Catálogo SQL. La navegación lateral lleva a Mis solicitudes |
+| P06 · Solicitar recurso (CU02) | Susan Dilana Romero Valdez | `/Estrella/Solicitudes/Nueva/{idRecurso}` | E y Docente · Alta propia. B · Alta presencial |
+| P07 · Gestión de solicitudes (CU02) | Susan Dilana Romero Valdez | `/Estrella/Solicitudes` | E y Docente · Consulta propia. B · Bandejas, aprobación y rechazo |
 | P08 · Gestión de préstamos | Susan Dilana Romero Valdez | `/Estrella/Prestamos` | B · Consultas pendientes. Enlace a P09 |
-| P09 · Gestionar devolución (CU03) | Constanza Mariana Olgin Flores | `/Estrella/Devoluciones/{idPrestamo?}` | B · Consulta operativa y registro pendientes |
+| P09 · Gestionar devolución (CU03) | Constanza Mariana Olgin Flores | `/Estrella/Devoluciones/{idPrestamo?}` | B · Consulta del préstamo, recepción y reporte de pérdida o robo |
 | P10 · Historial personal de préstamos (CU04) | Matias Andres Villafuerte Ruiz | `/Estrella/Historial/Personal` | E · Indicadores, filtros, paginación y detalle propios en SQL |
 | P11 · Historial general de préstamos (CU04) | Matias Andres Villafuerte Ruiz | `/Estrella/Historial/General` | D/B · Búsqueda, filtros, paginación y detalle en SQL. Recibe recurso y fechas desde P13 |
 | P12 · Estadísticas de utilización de recursos (CU05) | Matias Andres Villafuerte Ruiz | `/Estrella/Uso` | D/B · Indicadores, clasificaciones, distribuciones y existencias bajas en SQL |
 | P13 · Historial de uso de un recurso (CU05) | Matias Andres Villafuerte Ruiz | `/Estrella/Uso/Detalle/{idRecurso}` | D/B · Ficha, evolución mensual, usuarios recientes y enlace filtrado a P11 |
-| P14 · Gestión de multas y restricciones (CU06) | Constanza Mariana Olgin Flores | `/Estrella/Multas` | D/B · Lectura pendiente. Las futuras operaciones corresponden a B |
+| P14 · Gestión de multas y restricciones (CU06) | Constanza Mariana Olgin Flores | `/Estrella/Multas` | D/B · Consulta. B · Gestión de reglas en `/Estrella/ReglasMulta` y operaciones de restricción |
 | P15 · Centro de notificaciones (CU07) | Matias Andres Villafuerte Ruiz | `/Estrella/Notificaciones` | E · Avisos entregados, filtros, contador y marcado. Enlace a P10 por préstamo propio |
 | P16 · Control administrativo de alertas (CU07) | Matias Andres Villafuerte Ruiz | `/Estrella/Alertas` | D/B · Indicadores y consulta en SQL. B · Generación y reenvío por Sistema |
 
@@ -153,7 +153,7 @@ Implementación: `ControlRecurso` (Application) valida y orquesta, `EscrituraRec
 
 ### CU02 · Gestionar solicitudes · Susan Dilana Romero Valdez
 
-`ControlSolicitud` en el UML. La disponibilidad por fechas es un contrato posterior. P06 muestra la ficha con stock actual y las modalidades SQL `Sala`, `Aula` y `Domicilio`. Una reserva de espacio necesita su propio modelo de intervalo y espacio.
+`ControlSolicitud` en el UML. Las pantallas Razor permiten registrar, consultar y resolver solicitudes. P06 muestra el stock actual y las modalidades SQL `Sala`, `Aula` y `Domicilio`. La aprobación comprueba restricciones y stock en el intervalo. La entrega y la bandeja operativa de préstamos quedan pendientes. La tabla describe los contratos JSON.
 
 | Método y ruta | Rol | Estado y éxito |
 | --- | --- | --- |
@@ -174,7 +174,7 @@ Solicitud `{"idRecurso":1,"cantidadSolicitada":1,"tipoPrestamo":"Sala","fechaIni
 
 ### CU03 · Gestionar devoluciones · Constanza Mariana Olgin Flores
 
-`ControlDevolucion` en el UML.
+`ControlDevolucion` en el UML. La consulta y el registro operan desde la página Razor `/Estrella/Devoluciones`. La tabla describe los contratos JSON planificados.
 
 | Método y ruta | Rol | Estado y éxito |
 | --- | --- | --- |
@@ -221,7 +221,7 @@ El período se aplica a `fechaPrestamo` desde las 00:00 del inicio hasta las 00:
 
 ### CU06 · Gestión de Multas · Constanza Mariana Olgin Flores
 
-`ControlMulta` en el UML. `Multa` es una regla de sanción y `Restriccion` representa su aplicación a una persona. La base modela restricciones de préstamo.
+`ControlMulta` en el UML. `Multa` es una regla de sanción y `Restriccion` representa su aplicación a una persona. Las operaciones de Biblioteca están disponibles en las páginas Razor. La tabla describe los contratos JSON planificados.
 
 | Método y ruta | Rol | Estado y éxito |
 | --- | --- | --- |
@@ -262,9 +262,9 @@ Para generar, entra a P16 como Bibliotecario y usa **Generar avisos**. Puedes in
 
 La generación en Sistema confirma la publicación en el centro de avisos con la fila `Enviada`, la fecha y un intento. La transacción comprueba la identidad destinatario/tipo/entidad/ID bajo un bloqueo de aplicación en SQL Server. Los avisos `AlertaDevolucion` existentes cubren el aviso nuevo equivalente según si su creación fue anterior o posterior al vencimiento. El reenvío de Sistema solo cambia una fila si todavía está `Fallida`, incrementa el intento y registra la fecha al publicar. Si otra solicitud ya la procesó, la segunda devuelve `409`. [Bloqueos de aplicación de SQL Server](https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-getapplock-transact-sql).
 
-Correo, WhatsApp y SMS requieren proveedores con resultado de entrega comprobable. Mientras estén sin configurar, el reenvío devuelve `409` y conserva los intentos, la fecha y el estado. La ejecución programada y la conexión automática con CU06 quedan como integraciones posteriores.
+Correo, WhatsApp y SMS requieren proveedores con resultado de entrega comprobable. Mientras estén sin configurar, el reenvío devuelve `409` y conserva los intentos, la fecha y el estado. `VencimientosBiblioteca` ejecuta la comprobación periódica que aporta la integración de CU03 y CU06. P16 conserva las acciones manuales de CU07.
 
-## Verificación de la base
+## Verificación inicial de la base
 
 - `dotnet restore GrupoEstrella.sln`, `dotnet build GrupoEstrella.sln --no-restore`, arranque del perfil HTTPS y compilación de los tres proyectos con Visual Studio 2026. MSBuild de Visual Studio también restauró y compiló la solución. El inicio por `devenv /Build` informó un fallo de restauración automática al cargar los detalles de `Estrella.Application` y terminó la compilación con los paquetes que ya había restaurado la CLI.
 - P01–P16 en 1440 × 900 y 390 × 844. Inicio y cierre de sesión para los tres roles, retorno local autorizado, navegación entre pantallas, validación antiforgery, acceso directo por rol y detalle personal fuera del ámbito.
@@ -277,6 +277,22 @@ Correo, WhatsApp y SMS requieren proveedores con resultado de entrega comprobabl
 - En una base aislada de LocalDB se comprobó la propiedad de los préstamos y avisos, el enlace de P13 a P11 con recurso y fechas, y el enlace de P15 al detalle propio de P10. Los datos de prueba incluyeron un préstamo con varios recursos, una devolución parcial con pérdida, un recurso sin uso y un recurso en `Baja` con historial.
 - La misma base aislada permitió comprobar el marcado individual y masivo por API y desde P15, el reintento de marcado, el contador de la barra superior, el aislamiento de avisos ajenos y de otros módulos, el rechazo de reenvío por Director y el reenvío indisponible de canales sin proveedor. La generación repetida y concurrente guardó un aviso por evento. Dos reenvíos internos concurrentes dieron un `200` y un `409`, con un solo incremento de intentos.
 - Se verificaron las respuestas `401`, `403`, `404` y `409`, la validación de filtros, la protección antiforgery y la respuesta JSON `503` con una sesión válida y la conexión deshabilitada.
+
+### Verificación de la reorganización
+
+Se repitieron las mismas comprobaciones en HTTPS con los tres roles de prueba y dos bases ficticias equivalentes de SQL Server LocalDB. Antes y después coincidieron las 17 rutas autenticadas y los resultados de los flujos siguientes.
+
+| CU | Flujo comprobado |
+| --- | --- |
+| CU01 | Alta y edición de un recurso, alta y cambio de estado de ejemplares, disponibilidad y permisos de escritura |
+| CU02 | Solicitud del estudiante y registro presencial, aprobación y rechazo, consulta propia por estado |
+| CU03 | Recepción con daño, cierre del préstamo y registro de la incidencia |
+| CU04 | Historial por rol, acceso al detalle propio y cantidades en una devolución parcial con pérdida |
+| CU05 | Existencias bajas, recurso sin uso, indicadores del recurso y enlace al historial filtrado |
+| CU06 | Alta de la regla de daño, aplicación de la restricción desde la recepción y finalización |
+| CU07 | Avisos propios, marcado repetido y reenvío por Sistema con control de rol y estado |
+
+P08 conserva el panel pendiente de la rama integrada. La entrega y el listado operativo de préstamos de CU02 siguen pendientes. `dotnet restore` y `dotnet build` con `SistemaDeGestionEscolar.slnx` finalizaron con cero advertencias y errores. `dotnet ef dbcontext list --no-build --project SistemaDeGestionEscolar` encontró el contexto DB-first.
 
 ## Flujo de equipo
 
