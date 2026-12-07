@@ -1,36 +1,71 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Inicio";
+    ViewData["Title"] = "Grupo Panitas";
     ViewData["Seccion"] = "Inicio";
     ViewData["Ruta"] = "Principal";
 }
 
 <section class="panel">
     <div class="panel-body">
-        <p class="overline">Sistema de Gestión Escolar · Grupo Panitas</p>
-        <h2 class="panel-title" style="font-size:20px">Módulo 2 — Gestión de inscripciones</h2>
-        <p class="muted">Casos de uso CU07 y CU08 (Rodolfo Jiménez), conectados a SQL Server.</p>
+        <p class="overline">Universidad del Valle</p>
+        <h2>Sistema de Gestión Escolar</h2>
+        <p>Grupo Panitas - Gestión académica e inscripciones</p>
     </div>
 </section>
 
+<h2>Módulo 1 - Gestión académica</h2>
+
 <div class="home-cards">
-    <a asp-page="/Inscripciones/Index" class="panel home-card">
-        <div class="stat-icon warn"><span class="icon" aria-hidden="true">cancel</span></div>
-        <div>
-            <p class="overline">CU07</p>
-            <h3 class="panel-title">Anular / cancelar inscripción</h3>
-            <p class="small muted">Anula una inscripción registrada por error antes del inicio de clases y libera el cupo.</p>
-        </div>
+    <a class="panel home-card" asp-page="/Academico/Materias/Index">
+        <div><p class="overline">CU01</p>
+        <h3>Gestionar materias</h3>
+        <p>Alan Herbas</p></div>
     </a>
-    <a asp-page="/Retiros/Index" class="panel home-card">
-        <div class="stat-icon info"><span class="icon" aria-hidden="true">person_remove</span></div>
-        <div>
-            <p class="overline">CU08</p>
-            <h3 class="panel-title">Registrar retiro de estudiante</h3>
-            <p class="small muted">Registra el retiro definitivo o traslado, conserva las notas y elimina el historial de comportamiento.</p>
-        </div>
+
+    <a class="panel home-card" asp-page="/Academico/Cursos/Index">
+        <div><p class="overline">CU02</p>
+        <h3>Gestionar cursos y paralelos</h3>
+        <p>Alan Herbas</p></div>
+    </a>
+
+    <a class="panel home-card" asp-page="/MallaCurricular/Asignar">
+        <div><p class="overline">CU03</p>
+        <h3>Asignar materias a cursos</h3>
+        <p>Fabrizio Mendoza</p></div>
+    </a>
+
+    <a class="panel home-card" asp-page="/MallaCurricular/Consultar">
+        <div><p class="overline">CU04</p>
+        <h3>Consultar malla curricular</h3>
+        <p>Fabrizio Mendoza</p></div>
     </a>
 </div>
 
-<partial name="/Pages/Academico/Shared/_AccesosCatalogo.cshtml" />
+<h2>Módulo 2 - Gestión de inscripciones</h2>
+
+<div class="home-cards">
+    <a class="panel home-card" asp-page="/Inscripciones/Registrar">
+        <div><p class="overline">CU05</p>
+        <h3>Registrar inscripción</h3>
+        <p>Cristhian Bullain</p></div>
+    </a>
+
+    <a class="panel home-card" asp-page="/Inscripciones/Buscar">
+        <div><p class="overline">CU06</p>
+        <h3>Modificar inscripción</h3>
+        <p>Cristhian Bullain</p></div>
+    </a>
+
+    <a class="panel home-card" asp-page="/Inscripciones/Index">
+        <div><p class="overline">CU07</p>
+        <h3>Anular inscripción</h3>
+        <p>Rodolfo Jiménez</p></div>
+    </a>
+
+    <a class="panel home-card" asp-page="/Retiros/Index">
+        <div><p class="overline">CU08</p>
+        <h3>Registrar retiro</h3>
+        <p>Rodolfo Jiménez</p></div>
+    </a>
+</div>
