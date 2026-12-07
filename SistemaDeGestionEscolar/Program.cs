@@ -1,7 +1,10 @@
+using SistemaDeGestionEscolar.Modulos.CatalogoAcademico;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+builder.Services.AddCatalogoAcademico();
 
 var app = builder.Build();
 
@@ -17,10 +20,15 @@ app.UseHttpsRedirection();
 
 app.UseRouting();
 
+app.UseCatalogoAcademico();
+
 app.UseAuthorization();
 
 app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();
+app.MapCatalogoAcademicoModulo();
 
 app.Run();
+
+public partial class Program;
