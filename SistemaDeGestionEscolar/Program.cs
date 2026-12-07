@@ -51,6 +51,9 @@ builder.Services.AddScoped<SolicitudAutorizacionService>();
 // UC12 es de Santi: esta implementación provisional se reemplaza registrando la definitiva aquí.
 builder.Services.AddScoped<INotificadorFaltasRecurrentes, NotificadorFaltasRecurrentesProvisional>();
 
+// ---- Club Panitas · CU09 Consultar Estudiantes Inscritos (César Aliaga) ----
+builder.Services.AddScoped<ConsultaEstudiantesInscritosService>();
+
 builder.Services.AddRazorPages(opciones =>
 {
     opciones.Conventions.AuthorizeFolder("/");

@@ -1,0 +1,66 @@
+/* CU09 - Consultar estudiantes inscritos (Club Panitas, César Aliaga).
+   Estilos propios de la página, construidos solo con los tokens de site.css (:root, .academico).
+   Se cargan únicamente desde Pages/Director/EstudiantesInscritos.cshtml: no afectan a otros módulos. */
+
+/* ---------- Indicadores (franja de resumen del diseño p21) ---------- */
+.inscritos-resumen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.inscritos-indicador { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.inscritos-indicador p { margin: 0; }
+.inscritos-indicador-titulo { color: var(--lapiz); font-size: .875rem; font-weight: 600; }
+.inscritos-indicador-valor {
+    margin-top: .2rem !important; color: var(--tinta); font-size: clamp(1.625rem, 1.2rem + 1vw, 2.125rem);
+    font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums;
+}
+.inscritos-indicador-nota { margin-top: .15rem !important; color: var(--lapiz); font-size: .8125rem; }
+.inscritos-indicador-icono {
+    display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem;
+    border-radius: var(--radio-control); background: var(--neutro-fondo); color: var(--neutro-texto);
+}
+.inscritos-indicador-icono svg { width: 1.35rem; height: 1.35rem; }
+.inscritos-indicador-icono[data-tono="exito"] { background: var(--presente-fondo); color: var(--presente-texto); }
+.inscritos-indicador-icono[data-tono="aviso"] { background: var(--atraso-fondo); color: var(--atraso-texto); }
+
+/* ---------- Filtros ---------- */
+/* Fila 1: búsqueda por texto. Fila 2: gestión, curso, paralelo, estado y acciones. */
+.inscritos-filtros {
+    display: grid; gap: 1rem; align-items: end;
+    grid-template-columns: minmax(9rem, 1fr) minmax(12rem, 1.4fr) minmax(9rem, 1fr) minmax(10rem, 1fr) auto;
+}
+.inscritos-filtro-texto { grid-column: 1 / -1; max-width: 40rem; }
+.inscritos-acciones { display: flex; gap: .5rem; }
+.inscritos-acciones .btn { white-space: nowrap; }
+.inscritos-buscador { position: relative; }
+.inscritos-buscador-icono {
+    position: absolute; top: 50%; left: .75rem; width: 1.1rem; height: 1.1rem;
+    transform: translateY(-50%); color: var(--lapiz); pointer-events: none;
+}
+.inscritos-buscador .form-control { padding-left: 2.35rem; }
+
+/* ---------- Tabla ---------- */
+.inscritos-codigo { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Estados de inscripción: color + ícono + texto (Activa y Retirada no tienen chip en academico.css). */
+.inscritos-estado { display: inline-flex; align-items: center; gap: .3rem; }
+.inscritos-estado svg { flex: none; width: 1rem; height: 1rem; }
+.inscritos-estado[data-estado="Activa"] { background: var(--presente-fondo); color: var(--presente-texto); }
+.inscritos-estado[data-estado="Retirada"] { background: var(--neutro-fondo); color: var(--neutro-texto); }
+
+/* ---------- Pie de la tabla: conteo y paginación ---------- */
+.inscritos-pie {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem;
+    padding: .75rem .95rem; border-top: 1px solid var(--linea); background: #F1F4EF; color: var(--lapiz); font-size: .875rem;
+}
+.inscritos-pie .btn { display: inline-flex; align-items: center; gap: .25rem; }
+.inscritos-flecha { width: 1rem; height: 1rem; }
+
+/* ---------- Adaptación a tableta y móvil ---------- */
+@media (max-width: 1199.98px) {
+    .inscritos-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .inscritos-filtro-texto { max-width: none; }
+    .inscritos-acciones { grid-column: 1 / -1; }
+}
+@media (max-width: 767.98px) {
+    .inscritos-resumen { grid-template-columns: minmax(0, 1fr); }
+    .inscritos-filtros { grid-template-columns: minmax(0, 1fr); }
+    .inscritos-acciones .btn { flex: 1; }
+}

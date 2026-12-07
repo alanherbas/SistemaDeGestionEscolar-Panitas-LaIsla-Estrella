@@ -1,0 +1,232 @@
+@page
+@model SistemaDeGestionEscolar.Pages.Director.EstudiantesInscritosModel
+@using SistemaDeGestionEscolar.Servicios.Consultas
+@{
+    // CU09 - Consultar Estudiantes Inscritos (Club Panitas, César Aliaga).
+    // Estructura basada en el diseño p21 de Stitch, con los componentes y tokens de academico.css.
+    Layout = "_LayoutAcademico";
+    ViewData["Title"] = "Consultar estudiantes inscritos";
+    ViewData["Seccion"] = "Estudiantes inscritos";
+    ViewData["Gestion"] = Model.AnioSeleccionado;
+    var etiquetasEstado = new Dictionary<string, string>
+    {
+        ["Activa"] = "Activas",
+        ["Pendiente"] = "Pendientes",
+        ["Retirada"] = "Retiradas",
+        ["Anulada"] = "Anuladas",
+        [ConsultaEstudiantesInscritosService.EstadoTodos] = "Todos los estados"
+    };
+    // Íconos (trazos de 24 × 24), igual que el menú lateral del sistema.
+    var iconos = new Dictionary<string, string>
+    {
+        ["buscar"] = "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M20 20l-4-4",
+        ["estudiantes"] = "M3 9l9-5 9 5-9 5z M7 11.2V16c0 1.1 2.2 2.5 5 2.5s5-1.4 5-2.5v-4.8",
+        ["activa"] = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M8.5 12.5l2.3 2.3 4.7-5",
+        ["pendiente"] = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 7.5V12l3 2",
+        ["retirada"] = "M9 7a3 3 0 1 0 6 0 3 3 0 0 0-6 0z M5 20c.6-3.5 3.4-6 7-6 1.3 0 2.4.3 3.4.9 M16 17h5",
+        ["anulada"] = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M9 9l6 6 M15 9l-6 6",
+        ["anterior"] = "M15 6l-6 6 6 6",
+        ["siguiente"] = "M9 6l6 6-6 6"
+    };
+    string IconoEstado(string valor) => valor switch
+    {
+        "Activa" => iconos["activa"],
+        "Pendiente" => iconos["pendiente"],
+        "Retirada" => iconos["retirada"],
+        _ => iconos["anulada"]
+    };
+    var tituloTotal = Model.AnioSeleccionado is int anioGestion ? $"Total inscripciones ({anioGestion})" : "Total inscripciones";
+}
+<link rel="stylesheet" href="~/css/estudiantes-inscritos.css" asp-append-version="true" />
+<partial name="_Mensajes" model="Model" />
+
+@if (Model.Resultado is { } resumenResultado)
+{
+    var resumen = resumenResultado.Resumen;
+    <section class="inscritos-resumen mb-4" aria-label="Resumen de inscripciones">
+        <article class="academico-panel inscritos-indicador">
+            <div>
+                <p class="inscritos-indicador-titulo">@tituloTotal</p>
+                <p class="inscritos-indicador-valor">@resumen.Total</p>
+                @if (resumen.Pendientes > 0)
+                {
+                    <p class="inscritos-indicador-nota">Incluye @resumen.Pendientes @(resumen.Pendientes == 1 ? "pendiente" : "pendientes")</p>
+                }
+            </div>
+            <span class="inscritos-indicador-icono" data-tono="neutro" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="@iconos["estudiantes"]" /></svg>
+            </span>
+        </article>
+        <article class="academico-panel inscritos-indicador">
+            <div>
+                <p class="inscritos-indicador-titulo">Inscripciones activas</p>
+                <p class="inscritos-indicador-valor">@resumen.Activas</p>
+            </div>
+            <span class="inscritos-indicador-icono" data-tono="exito" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="@iconos["activa"]" /></svg>
+            </span>
+        </article>
+        <article class="academico-panel inscritos-indicador">
+            <div>
+                <p class="inscritos-indicador-titulo">Retiradas / Anuladas</p>
+                <p class="inscritos-indicador-valor">@resumen.RetiradasOAnuladas</p>
+            </div>
+            <span class="inscritos-indicador-icono" data-tono="aviso" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="@iconos["retirada"]" /></svg>
+            </span>
+        </article>
+    </section>
+}
+
+<form method="get" id="filtros-inscritos" class="academico-panel academico-filtros mb-4" role="search">
+    <div class="inscritos-filtros">
+        <div class="inscritos-filtro-texto">
+            <label asp-for="Texto" class="form-label">Buscar estudiante <span class="text-muted">(opcional)</span></label>
+            <div class="inscritos-buscador">
+                <svg class="inscritos-buscador-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="@iconos["buscar"]" /></svg>
+                <input asp-for="Texto" class="form-control" maxlength="@ConsultaEstudiantesInscritosService.LargoMaximoTexto"
+                       placeholder="Nombre, apellido, CI o código RUDE" autocomplete="off" />
+            </div>
+        </div>
+        <div>
+            <label asp-for="Gestion" class="form-label">Gestión académica</label>
+            <select asp-for="Gestion" class="form-select" required>
+                <option value="">Seleccione</option>
+                @foreach (var gestion in Model.Gestiones)
+                {
+                    <option value="@gestion.Id">@gestion.Texto</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label asp-for="Curso" class="form-label">Curso</label>
+            <select asp-for="Curso" class="form-select">
+                <option value="">Todos</option>
+                @foreach (var curso in Model.Cursos)
+                {
+                    <option value="@curso.Id">@curso.Texto</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label asp-for="Paralelo" class="form-label">Paralelo</label>
+            <select asp-for="Paralelo" class="form-select">
+                <option value="">@(Model.Curso is null ? "Elija un curso" : "Todos")</option>
+                @foreach (var paralelo in Model.Paralelos)
+                {
+                    <option value="@paralelo.Id">@paralelo.Texto</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label asp-for="Estado" class="form-label">Estado</label>
+            <select asp-for="Estado" class="form-select">
+                @foreach (var estado in ConsultaEstudiantesInscritosService.Estados.Append(ConsultaEstudiantesInscritosService.EstadoTodos))
+                {
+                    <option value="@estado">@etiquetasEstado[estado]</option>
+                }
+            </select>
+        </div>
+        <div class="inscritos-acciones">
+            <button class="btn btn-primary" type="submit" name="Buscar" value="true">Buscar</button>
+            <a class="btn btn-outline-secondary" asp-page="/Director/EstudiantesInscritos">Limpiar</a>
+        </div>
+    </div>
+</form>
+
+@if (Model.Resultado is { } resultado)
+{
+    <section aria-live="polite" aria-label="Estudiantes inscritos">
+        @if (resultado.Total == 0)
+        {
+            <div class="academico-panel">
+                <p class="alert alert-info mb-0">No se encontraron estudiantes inscritos con los filtros seleccionados.</p>
+            </div>
+        }
+        else
+        {
+            <div class="academico-tabla">
+                <div class="table-responsive">
+                    <table class="table align-middle" id="tblListaEstudiantes">
+                        <thead>
+                            <tr>
+                                <th scope="col">Código RUDE</th>
+                                <th scope="col">Estudiante</th>
+                                <th scope="col">CI</th>
+                                <th scope="col">Curso y paralelo</th>
+                                <th scope="col">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var fila in resultado.Filas)
+                        {
+                            <tr>
+                                <td class="inscritos-codigo">@fila.CodigoRude</td>
+                                <th scope="row" class="nombre-estudiante">@fila.ApellidosNombres</th>
+                                <td class="inscritos-codigo text-muted">@fila.Ci</td>
+                                <td>
+                                    <span class="text-nowrap">@fila.Curso — "@fila.Paralelo"</span>
+                                    <small class="d-block text-muted">Turno @ConsultaEstudiantesInscritosService.NombreTurno(fila.Turno)</small>
+                                </td>
+                                <td>
+                                    <span class="academico-estado inscritos-estado" data-estado="@fila.Estado">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="@IconoEstado(fila.Estado)" /></svg>
+                                        @fila.Estado
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+                <nav class="inscritos-pie" aria-label="Paginación de resultados">
+                    <p class="mb-0">Mostrando @resultado.Desde–@resultado.Hasta de @resultado.Total @(resultado.Total == 1 ? "estudiante" : "estudiantes")</p>
+                    <div class="d-flex gap-2">
+                        @if (resultado.HayAnterior)
+                        {
+                            <a class="btn btn-sm btn-outline-secondary" asp-page="/Director/EstudiantesInscritos" asp-all-route-data="Model.RutaPagina(resultado.Pagina - 1)">
+                                <svg class="inscritos-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="@iconos["anterior"]" /></svg>
+                                Anterior
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="btn btn-sm btn-outline-secondary disabled" aria-disabled="true">Anterior</span>
+                        }
+                        @if (resultado.HaySiguiente)
+                        {
+                            <a class="btn btn-sm btn-outline-secondary" asp-page="/Director/EstudiantesInscritos" asp-all-route-data="Model.RutaPagina(resultado.Pagina + 1)">
+                                Siguiente
+                                <svg class="inscritos-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="@iconos["siguiente"]" /></svg>
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="btn btn-sm btn-outline-secondary disabled" aria-disabled="true">Siguiente</span>
+                        }
+                    </div>
+                </nav>
+            </div>
+        }
+    </section>
+}
+else if (!Model.Buscar && Model.MensajeError is null)
+{
+    <p class="text-muted">Seleccione los filtros y pulse <strong>Buscar</strong> para ver los estudiantes inscritos.</p>
+}
+
+@section Scripts {
+    <script>
+        // Coherencia curso-paralelo: al cambiar de curso se limpia el paralelo y se recargan sus opciones.
+        (() => {
+            const formulario = document.getElementById('filtros-inscritos');
+            const curso = formulario?.querySelector('#Curso');
+            const paralelo = formulario?.querySelector('#Paralelo');
+            if (!curso || !paralelo) return;
+            curso.addEventListener('change', () => {
+                paralelo.value = '';
+                formulario.submit();
+            });
+        })();
+    </script>
+}
