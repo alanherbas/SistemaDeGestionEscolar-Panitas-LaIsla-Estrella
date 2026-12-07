@@ -46,9 +46,9 @@ public sealed class PantallasBrowserTests(BaseSqlPrueba database) : IClassFixtur
         var codigo = "UI" + Guid.NewGuid().ToString("N")[..10].ToUpperInvariant();
 
         await page.GotoAsync("/");
-        await Expect(page.Locator("link[href*='/lib/bootstrap/']")).ToHaveCountAsync(1);
+        await Expect(page.Locator("link[href*='/css/site']")).ToHaveCountAsync(1);
         await Expect(page.Locator("link[href*='/catalogo/']")).ToHaveCountAsync(0);
-        await page.GetByRole(AriaRole.Link, new() { Name = "Materias", Exact = true }).ClickAsync();
+        await page.Locator("a[href*='/Academico/Materias']").First.ClickAsync();
         await Expect(page.Locator("link[href*='/catalogo/css/catalogo']")).ToHaveCountAsync(1);
         await Expect(page.Locator("link[href*='/lib/bootstrap/']")).ToHaveCountAsync(0);
         await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Gestión de materias", Exact = true })).ToBeVisibleAsync();
@@ -129,7 +129,7 @@ public sealed class PantallasBrowserTests(BaseSqlPrueba database) : IClassFixtur
         await page.ScreenshotAsync(new() { Path = Path.Combine(output, "cursos-escritorio.png"), FullPage = true });
         await page.SetViewportSizeAsync(390, 844);
         await page.GetByRole(AriaRole.Button, new() { Name = "Abrir menú", Exact = true }).ClickAsync();
-        await page.GetByRole(AriaRole.Link, new() { Name = "Materias", Exact = true }).ClickAsync();
+        await page.Locator("a[href*='/Academico/Materias']").First.ClickAsync();
         await page.ScreenshotAsync(new() { Path = Path.Combine(output, "materias-movil.png"), FullPage = true });
         Assert.True(await page.EvaluateAsync<bool>("document.documentElement.scrollWidth <= innerWidth"));
         Assert.Empty(errors);

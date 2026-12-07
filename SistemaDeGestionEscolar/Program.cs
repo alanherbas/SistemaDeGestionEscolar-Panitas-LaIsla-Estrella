@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using SistemaDeGestionEscolar.Controllers;
 using SistemaDeGestionEscolar.Data;
@@ -36,6 +36,13 @@ builder.Services.AddScoped<InscripcionRepository>();
 builder.Services.AddScoped<RetiroRepository>();
 builder.Services.AddScoped<InscripcionesController>();
 builder.Services.AddScoped<RetirosController>();
+
+// CÉSAR ALIAGA - CU09
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddDbContext<SistemaDeGestionEscolar.Datos.ConsultaInscripcionesContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("GestionEscolar")
+        ?? throw new InvalidOperationException("Falta ConnectionStrings:GestionEscolar.")));
+builder.Services.AddScoped<SistemaDeGestionEscolar.Servicios.Consultas.ConsultaEstudiantesInscritosService>();
 
 var app = builder.Build();
 
