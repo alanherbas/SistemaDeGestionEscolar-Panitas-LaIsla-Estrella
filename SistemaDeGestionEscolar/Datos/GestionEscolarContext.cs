@@ -46,6 +46,7 @@ public class GestionEscolarContext(DbContextOptions<GestionEscolarContext> opcio
     // Vistas (sin clave)
     public DbSet<PromedioMateriaPeriodo> PromediosMateriaPeriodo => Set<PromedioMateriaPeriodo>();
     public DbSet<AsistenciaMensual> AsistenciasMensuales => Set<AsistenciaMensual>();
+    public DbSet<EstudianteInscrito> EstudiantesInscritos => Set<EstudianteInscrito>(); // CU09 (Club Panitas)
 
     protected override void OnModelCreating(ModelBuilder mb)
     {
@@ -249,6 +250,7 @@ public class GestionEscolarContext(DbContextOptions<GestionEscolarContext> opcio
             e.Property(x => x.Promedio).HasPrecision(5, 2);
         });
         mb.Entity<AsistenciaMensual>(e => { e.HasNoKey(); e.ToView("vw_AsistenciaMensual"); });
+        mb.Entity<EstudianteInscrito>(e => { e.HasNoKey(); e.ToView("vw_EstudiantesInscritos"); }); // CU09
 
         UsarNombresDeColumnaCamelCase(mb);
     }
