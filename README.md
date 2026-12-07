@@ -1,4 +1,4 @@
-﻿# Sistema de Gestion Escolar - Grupo Panitas
+# Sistema de Gestion Escolar - Grupo Panitas
 
 ## Documentacion de Alan Herbas
 

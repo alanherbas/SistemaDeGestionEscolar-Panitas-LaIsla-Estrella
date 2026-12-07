@@ -5,7 +5,7 @@ namespace SistemaDeGestionEscolar.CatalogoAcademico.Tests;
 public sealed class BaseCompartidaTests
 {
     [Theory]
-    [InlineData("/", "Catálogo académico")]
+    [InlineData("/", "Grupo Panitas")]
     [InlineData("/Privacy", "Privacy")]
     public async Task PaginasDeLaBaseSiguenDisponiblesSinSesionNiBaseDeDatos(string path, string texto)
     {
@@ -15,7 +15,7 @@ public sealed class BaseCompartidaTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var html = await response.Content.ReadAsStringAsync();
         Assert.Contains(texto, WebUtility.HtmlDecode(html));
-        Assert.Contains("/lib/bootstrap/", html);
+        Assert.Contains("/css/site", html);
         Assert.DoesNotContain("/catalogo/css/", html);
     }
 

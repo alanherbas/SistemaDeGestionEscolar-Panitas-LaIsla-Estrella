@@ -1,38 +1,23 @@
-# Panitas: CU03 y CU04 — Fabrizio Mendoza
+# Mallas curriculares — CU03 y CU04
 
-Migración a ASP.NET Core Razor Pages (.NET 10) dentro del proyecto oficial `SistemaDeGestionEscolar`.
+Razor Pages dentro del proyecto compartido `SistemaDeGestionEscolar`. CU03 asigna y retira materias; CU04 consulta la malla de una gestión, curso y paralelo.
 
-- CU03: `/MallaCurricular/Asignar` (GET y POST ConfirmarAsignacion).
-- CU04: `/MallaCurricular/Consultar` (GET).
-- Los modelos, consultas y DbContext se encuentran en `Modulos/Malla`.
-- Las pantallas usan un layout y recursos CSS/JS propios para no modificar los estilos de otros módulos.
-- El proyecto usa EF Core SQL Server 10.0.14 y la corrección de Pkcs 9.0.21.
+## Persistencia compartida
 
-## Ejecución local
+El DbContext utiliza `ConnectionStrings:GestionEscolar`, igual que el catálogo y las inscripciones. Consume el esquema institucional existente y no crea tablas ni bases al iniciar. Para otra instancia de SQL Server, configurar `ConnectionStrings__GestionEscolar`.
 
-Desde la raíz del repositorio:
+- `Materia.Estado` se obtiene de `Materia.activo`; la carga horaria se conserva al crear un detalle de malla.
+- El curso se obtiene desde `Paralelo.idCurso`; el turno y la letra identifican al paralelo.
+- `MallaCurricular` se identifica por gestión y paralelo. Sus estados son Borrador, Vigente y Cerrada.
+- `AsignacionMateria` representa `DetalleMalla`; usa `idDetalleMalla`, `horasSemanales`, `fechaAsignacion` y `activo`.
+- La gestión permite edición en estados Planificada y EnCurso. Las mallas cerradas se consultan sin modificar.
 
-```powershell
-dotnet restore SistemaDeGestionEscolar.slnx
-dotnet build SistemaDeGestionEscolar.slnx -c Release
-dotnet run --project .\SistemaDeGestionEscolar --no-launch-profile --urls http://localhost:5083
-```
+Las asignaciones se confirman en una transacción serializable. Quitar una materia desactiva su detalle; volver a asignarla reutiliza la fila. Se valida que el paralelo pertenezca al curso y que el curso, paralelo y materias nuevos estén activos. Al cambiar el curso, el filtro recarga únicamente sus paralelos.
 
-Abrir `http://localhost:5083/MallaCurricular/Asignar` y `/MallaCurricular/Consultar`.
+## Rutas y verificación
 
-La conexión `MallaCurricularDemo` usa la base independiente `PanitasMallaFabrizioDB` existente. No se crea ni modifica el esquema al arrancar por defecto. Para una instalación de demostración nueva, habilitar expresamente la inicialización **solo de esa BD** antes de ejecutar:
+- `/MallaCurricular/Asignar`: selección del contexto y confirmación de materias.
+- `/MallaCurricular/Consultar`: consulta de materias y fechas de asignación.
+- `SQL/02_Verificar.sql`: consultas de comprobación de la BD institucional; no altera datos.
 
-```powershell
-$env:MallaCurricular__InicializarDemo = 'true'
-dotnet run --project .\SistemaDeGestionEscolar --no-launch-profile --urls http://localhost:5083
-```
-
-Después eliminar la variable con `Remove-Item Env:MallaCurricular__InicializarDemo`. Puede configurarse otra instancia local mediante `ConnectionStrings__MallaCurricularDemo`.
-
-## Pruebas
-
-Seleccionar gestión 2026, primero de secundaria, paralelo A; asignar o quitar una materia, confirmar, recargar y comprobar la misma selección en CU04. Consultar la gestión 2025 y confirmar que no admite edición. Verificar en SQL Server con `Modulos/Malla/SQL/02_Verificar.sql`.
-
-## Integración institucional pendiente
-
-Los seis modelos corresponden a la especificación individual. No están adaptados aún al esquema institucional `GestionEscolar3Grupos` ni al módulo compartido de autenticación. No ejecutar los scripts de demostración sobre la BD institucional. La migración de arquitectura no presupone que los esquemas sean compatibles.
+Las pruebas de integración crean una materia desde el catálogo, la asignan mediante la página de CU03, la consultan en CU04 y verifican su baja y reactivación en `DetalleMalla`. También comprueban la coherencia curso/paralelo y el uso de una sola conexión compartida.

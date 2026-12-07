@@ -19,6 +19,34 @@ public sealed class BrowserFactAttribute : FactAttribute
 public sealed class PantallasBrowserTests(BaseSqlPrueba database) : IClassFixture<BaseSqlPrueba>
 {
     [BrowserFact]
+    public async Task MateriaDelCatalogoPuedeAsignarseYConsultarseEnMalla()
+    {
+        await using var app = new AplicacionPrueba(database.ConnectionString);
+        app.UseKestrel(options => options.Listen(IPAddress.Loopback, 0, listen => listen.UseHttps()));
+        using var http = app.CreateClient();
+        using var scope = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.CreateScope(app.Services);
+        var servicio = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<SistemaDeGestionEscolar.Modulos.CatalogoAcademico.Services.CatalogoAcademicoService>(scope.ServiceProvider);
+        var materia = await servicio.CrearMateriaAsync(new("MB" + Guid.NewGuid().ToString("N")[..10], "Materia compartida en malla", null, "Verificación de catálogo y malla", 4));
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true, Channel = Environment.GetEnvironmentVariable("PANITAS_BROWSER_CHANNEL") });
+        await using var context = await browser.NewContextAsync(new() { BaseURL = http.BaseAddress!.ToString(), IgnoreHTTPSErrors = true, ExtraHTTPHeaders = new Dictionary<string, string> { ["X-Test-Role"] = "Director" } });
+        var page = await context.NewPageAsync();
+        page.Dialog += async (_, dialog) => await dialog.AcceptAsync();
+        await page.GotoAsync("/MallaCurricular/Asignar");
+        await page.Locator("#IdGestion").SelectOptionAsync("1");
+        await page.Locator("#IdCurso").SelectOptionAsync("1");
+        await Expect(page.Locator("#IdParalelo option")).ToHaveCountAsync(3);
+        await page.Locator("#IdParalelo").SelectOptionAsync("1");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Cargar materias", Exact = true }).ClickAsync();
+        await page.Locator($"#disponibles label[data-id='{materia.IdMateria}'] input").CheckAsync();
+        await page.Locator("#asignar").ClickAsync();
+        await page.Locator("#confirmar").ClickAsync();
+        await Expect(page.Locator(".alert.success")).ToContainTextAsync("guardada correctamente");
+        await page.GotoAsync("/MallaCurricular/Consultar?IdGestion=1&IdCurso=1&IdParalelo=1");
+        await Expect(page.GetByRole(AriaRole.Row).Filter(new() { HasText = materia.Nombre })).ToBeVisibleAsync();
+    }
+
+    [BrowserFact]
     public async Task MateriasCursosYParalelosFuncionanDesdeLasPantallas()
     {
         await using var app = new AplicacionPrueba(database.ConnectionString);
@@ -46,9 +74,9 @@ public sealed class PantallasBrowserTests(BaseSqlPrueba database) : IClassFixtur
         var codigo = "UI" + Guid.NewGuid().ToString("N")[..10].ToUpperInvariant();
 
         await page.GotoAsync("/");
-        await Expect(page.Locator("link[href*='/lib/bootstrap/']")).ToHaveCountAsync(1);
+        await Expect(page.Locator("link[href*='/css/site']")).ToHaveCountAsync(1);
         await Expect(page.Locator("link[href*='/catalogo/']")).ToHaveCountAsync(0);
-        await page.GetByRole(AriaRole.Link, new() { Name = "Materias", Exact = true }).ClickAsync();
+        await page.Locator("a[href*='/Academico/Materias']").First.ClickAsync();
         await Expect(page.Locator("link[href*='/catalogo/css/catalogo']")).ToHaveCountAsync(1);
         await Expect(page.Locator("link[href*='/lib/bootstrap/']")).ToHaveCountAsync(0);
         await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Gestión de materias", Exact = true })).ToBeVisibleAsync();
