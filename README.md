@@ -20,8 +20,14 @@ Lo común a los tres está en `Program.cs` y `Seguridad/` (sesión única, polí
 
 ## 1. Crear la base de datos
 
-Desde la raíz del repositorio. El script 01 **borra y vuelve a crear** `GestionEscolar3Grupos` con el esquema y los
-datos de prueba de los tres grupos; el 02 agrega los casos de prueba de CU07/CU08.
+Desde la raíz del repositorio, en este orden:
+
+1. `01` **borra y vuelve a crear** `GestionEscolar3Grupos` con el esquema y los datos base de los tres grupos.
+2. `02` agrega los casos de prueba de CU07/CU08.
+3. `03` carga los **datos de la exposición**: un año escolar 2026 casi terminado. Incluye 38 estudiantes más con sus
+   tutores, docentes nuevos y un subdirector, notas de los tres trimestres, tareas con entregas, asistencia de
+   noviembre y diciembre, justificaciones, inscripciones 2027 que se pueden anular y movimiento de la biblioteca
+   (préstamos devueltos, en curso y vencidos, solicitudes y multas). Si los datos ya están, no hace nada.
 
 ```powershell
 sqlcmd -S localhost -E -I -f 65001 -i database\01_GestionEscolar_3Grupos_SQLServer.sql
@@ -29,6 +35,10 @@ sqlcmd -S localhost -E -I -f 65001 -i database\01_GestionEscolar_3Grupos_SQLServ
 
 ```powershell
 sqlcmd -S localhost -E -I -f 65001 -d GestionEscolar3Grupos -i database\02_DatosPrueba_CU07_CU08.sql
+```
+
+```powershell
+sqlcmd -S localhost -E -I -f 65001 -i database\03_DatosExposicion.sql
 ```
 
 `-I` activa `QUOTED_IDENTIFIER` (necesario para los índices filtrados) y `-f 65001` lee los scripts en UTF-8.
@@ -41,8 +51,10 @@ dotnet run --project SistemaDeGestionEscolar
 
 O abra `SistemaDeGestionEscolar.slnx` en Visual Studio y ejecute el perfil `http`. La aplicación pide iniciar sesión.
 
-Para probar con las fechas de los datos de ejemplo puede fijar `Reloj:FechaHoraSimulada` (por ejemplo
-`2026-11-30T08:00:00`). Los adjuntos se guardan en `App_Data/archivos` (`Archivos:RutaBase`).
+Los datos de ejemplo corresponden a la gestión 2026, que termina el 11/12/2026. Para mostrar una fecha y hora
+concretas, fije `Reloj:FechaHoraSimulada` en `appsettings.json`. Por ejemplo, con `2026-12-09T08:00:00` (miércoles),
+la profesora `lfernandez` tiene una "clase en curso" (Matemática, 1ro de Secundaria A) y puede registrar la asistencia
+en vivo. Los adjuntos se guardan en `App_Data/archivos` (`Archivos:RutaBase`).
 
 ## 3. Iniciar sesión
 
@@ -65,12 +77,13 @@ El comando pide en la terminal la contraseña de `estrella.prueba.estudiante`, `
 | Usuario | Rol | Módulos |
 |---|---|---|
 | `mquiroga` | Director | Todo: catálogo y malla (CU01–CU04), inscripciones, anulación y retiros (CU05–CU09), panel de La Isla, biblioteca |
+| `fcastro` | Subdirector | Malla curricular, inscripciones, anulación (CU07) y retiros |
 | `jmamani` | Secretario | Registrar/buscar/modificar inscripciones y retiros (CU05, CU06, CU08), boletas |
 | `drojas` | Administrativo | Registrar/buscar/modificar inscripciones y retiros (CU05, CU06, CU08) |
-| `lfernandez`, `rgutierrez`, `psuarez` | Docente | Calificaciones, tareas, asistencia, justificaciones, reportes, solicitudes; catálogo y préstamos personales de biblioteca |
+| `lfernandez`, `rgutierrez`, `psuarez`, `gmontano`, `osalvatierra`, `vanez`, `hchoque` | Docente | Calificaciones, tareas, asistencia, justificaciones, reportes, solicitudes; catálogo y préstamos personales de biblioteca |
 | `cvargas` | Bibliotecario | Biblioteca completa: inventario, solicitudes, préstamos, devoluciones, historial, estadísticas, multas, alertas |
-| `rperez` | Tutor | Calificaciones y asistencia del estudiante a su cargo |
-| `vperez` | Estudiante | Calificaciones, tareas y horario; catálogo, solicitudes y préstamos de biblioteca |
+| `rperez`, `mgutierrez` | Tutor | Calificaciones y asistencia de sus hijos (`mgutierrez` tiene dos: Andrea y Alejandro) |
+| `vperez`, `agutierrez` | Estudiante | Calificaciones, tareas y horario; catálogo, solicitudes y préstamos de biblioteca |
 
 La anulación de inscripciones (CU07) es exclusiva de Director/Subdirector. El menú lateral muestra a cada usuario
 solo lo que su rol puede abrir.
