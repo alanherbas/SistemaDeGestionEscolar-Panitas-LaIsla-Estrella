@@ -82,7 +82,7 @@ builder.Services.AddAuthorization(opciones =>
     Politicas.Registrar(opciones);
     // Estrella: políticas por rol (ClaimTypes.Role).
     foreach (var politica in new[] { PoliticasEstrella.Administracion, PoliticasEstrella.Biblioteca,
-                 PoliticasEstrella.Portal, PoliticasEstrella.Solicitudes })
+                 PoliticasEstrella.Portal, PoliticasEstrella.Solicitudes, PoliticasEstrella.AvisosPersonales })
         opciones.AddPolicy(politica, p => p.RequireRole(Navegacion.Roles(politica)));
 });
 

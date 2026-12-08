@@ -14,15 +14,15 @@ internal sealed class AlertasSql(EstrellaContext db, ConexionEscolar conexion) :
         conexion.ConsultarAsync(async () =>
         {
             var visibles = Visibles(idPersona);
-            var noLeidas = await visibles.CountAsync(n => n.Estado == EntregaAlerta.Enviada, ct);
-            var consulta = filtro.NoLeidas ? visibles.Where(n => n.Estado == EntregaAlerta.Enviada) : visibles;
+            var noLeidas = await visibles.CountAsync(n => n.Estado != EntregaAlerta.Leida, ct);
+            var consulta = filtro.NoLeidas ? visibles.Where(n => n.Estado != EntregaAlerta.Leida) : visibles;
             var total = filtro.NoLeidas ? noLeidas : await consulta.CountAsync(ct);
             var avisos = await consulta.OrderByDescending(n => n.FechaEnvio ?? n.FechaCreacion)
                 .ThenByDescending(n => n.IdNotificacion).Skip((filtro.Pagina - 1) * filtro.TamanoPagina).Take(filtro.TamanoPagina)
                 .Select(n => new AvisoPersonal(n.IdNotificacion, n.Tipo, n.Asunto, n.Mensaje, n.Canal,
                     n.Estado, n.FechaEnvio, n.FechaCreacion, n.EntidadReferencia == TiposAlerta.Prestamo
                         ? n.IdReferencia
-                        : (from r in db.Restriccion
+                        : n.EntidadReferencia != TiposAlerta.EntidadRestriccion ? (int?)null : (from r in db.Restriccion
                            let detalle = r.IdDetalleDevolucionNavigation
                            where r.IdRestriccion == n.IdReferencia && detalle != null
                                && detalle.IdDetallePrestamoNavigation.IdPrestamo == detalle.IdDevolucionNavigation.IdPrestamo
@@ -33,7 +33,7 @@ internal sealed class AlertasSql(EstrellaContext db, ConexionEscolar conexion) :
         });
 
     public Task<int> ContarNoLeidasAsync(int idPersona, CancellationToken ct) =>
-        conexion.ConsultarAsync(() => Visibles(idPersona).CountAsync(n => n.Estado == EntregaAlerta.Enviada, ct));
+        conexion.ConsultarAsync(() => Visibles(idPersona).CountAsync(n => n.Estado != EntregaAlerta.Leida, ct));
 
     public Task<ResultadoAlerta> MarcarLeidaAsync(int idPersona, int idNotificacion, CancellationToken ct) =>
         conexion.ConsultarAsync(async () =>
@@ -168,12 +168,19 @@ internal sealed class AlertasSql(EstrellaContext db, ConexionEscolar conexion) :
             || (n.EntidadReferencia == TiposAlerta.EntidadRestriccion && n.Tipo == TiposAlerta.Restriccion
                 && db.Restriccion.Any(r => r.IdRestriccion == n.IdReferencia && r.IdPersona == n.IdPersonaDestino))));
 
-    private IQueryable<Notificacion> Visibles(int idPersona) =>
-        AlertasDelModulo().Where(n => n.IdPersonaDestino == idPersona
-            && (n.Estado == EntregaAlerta.Enviada || n.Estado == EntregaAlerta.Leida));
+    private IQueryable<Notificacion> Visibles(int idPersona)
+    {
+        var biblioteca = AlertasDelModulo();
+        return db.Notificacion.AsNoTracking().Where(n => n.IdPersonaDestino == idPersona
+            && ((biblioteca.Any(a => a.IdNotificacion == n.IdNotificacion)
+                    && (n.Estado == EntregaAlerta.Enviada || n.Estado == EntregaAlerta.Leida))
+                || (n.Tipo == "FaltasRecurrentes" && n.EntidadReferencia == "Inscripcion"
+                    && n.IdReferencia != null && n.Canal == EntregaAlerta.Sistema
+                    && (n.Estado == EntregaAlerta.Pendiente || n.Estado == EntregaAlerta.Enviada || n.Estado == EntregaAlerta.Leida))));
+    }
 
     private static Task<int> MarcarAsync(IQueryable<Notificacion> avisos, CancellationToken ct) =>
-        avisos.Where(n => n.Estado == EntregaAlerta.Enviada)
+        avisos.Where(n => n.Estado != EntregaAlerta.Leida)
             .ExecuteUpdateAsync(cambios => cambios.SetProperty(n => n.Estado, EntregaAlerta.Leida), ct);
 
     private static Notificacion Aviso(int idPersona, string tipo, string entidad, int idReferencia,

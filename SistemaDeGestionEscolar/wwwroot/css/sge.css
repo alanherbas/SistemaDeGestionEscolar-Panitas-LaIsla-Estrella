@@ -201,6 +201,7 @@ fieldset { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
 .quick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; }
 .catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
 .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.form-grid > *, .content-with-detail > *, .section-card > * { min-width: 0; }
 .filter-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); }
 .inventory-filters { grid-template-columns: minmax(225px, 1.7fr) repeat(3, minmax(0, 1fr)); }
 .catalog-filters { grid-template-columns: minmax(225px, 1.7fr) repeat(2, minmax(0, 1fr)); }

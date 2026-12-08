@@ -19,11 +19,19 @@ public sealed class PrestamosModel(EstrellaContext db, RelojEscolar reloj) : Pag
     public Solicitud? Seleccion { get; private set; }
     public Prestamo? Detalle { get; private set; }
     public List<Ejemplar> Unidades { get; private set; } = [];
+    private HashSet<int> Vencidos { get; set; } = [];
+    public string EstadoVisible(Prestamo prestamo) => Vencidos.Contains(prestamo.IdPrestamo) ? "Vencido" : prestamo.Estado;
 
     public async Task OnGetAsync(int? solicitud, int? prestamo, CancellationToken ct)
     {
+        var ahora = reloj.Ahora;
+        var vencidos = db.Prestamo.Where(p => p.FechaDevolucionPrevista < ahora
+            && db.Pendientes().Any(d => d.IdPrestamo == p.IdPrestamo)).Select(p => p.IdPrestamo);
+        Vencidos = (await vencidos.ToListAsync(ct)).ToHashSet();
         var consulta = db.Prestamo.AsNoTracking().Include(p => p.IdPersonaPrestatarioNavigation).AsQueryable();
-        if (!string.IsNullOrWhiteSpace(Estado)) consulta = consulta.Where(p => p.Estado == Estado);
+        if (Estado == "Vencido") consulta = consulta.Where(p => vencidos.Contains(p.IdPrestamo));
+        else if (!string.IsNullOrWhiteSpace(Estado))
+            consulta = consulta.Where(p => p.Estado == Estado && !vencidos.Contains(p.IdPrestamo));
         if (!string.IsNullOrWhiteSpace(Buscar))
         {
             var texto = Buscar.Trim();

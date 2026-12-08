@@ -1,11 +1,9 @@
 @model BarraSuperior
 @using System.Security.Claims
 @{
-    var estudiante = User.IsInRole(RolesEstrella.Estudiante);
     var rol = User.FindFirstValue(ClaimTypes.Role);
     var noLeidas = Model.NotificacionesNoLeidas;
-    var etiquetaAvisos = estudiante && noLeidas is int contador ? $"Notificaciones ({contador} sin leer)" :
-        estudiante ? "Notificaciones" : "Alertas";
+    var etiquetaAvisos = noLeidas is int contador ? $"Notificaciones ({contador} sin leer)" : "Notificaciones";
 }
 <header class="topbar">
     <div class="topbar-start">
@@ -23,7 +21,7 @@
     </div>
     <div class="topbar-actions">
         <span class="gestion"><sge-icon name="event" /> @Model.Gestion</span>
-        <a class="icon-button topbar-notifications" asp-page="@(estudiante ? "/Estrella/Notificaciones" : "/Estrella/Alertas")"
+        <a class="icon-button topbar-notifications" asp-page="/Estrella/Notificaciones"
            aria-label="@etiquetaAvisos">
             <sge-icon name="notifications" />
             @if (noLeidas is > 0)

@@ -24,7 +24,7 @@ public sealed class TopbarViewComponent(IGestionAcademica gestion, ControlAlerta
         }
 
         int? noLeidas = null;
-        if (HttpContext.User.IsInRole(RolesEstrella.Estudiante) && SesionCookie.PersonaDe(HttpContext.User) is int idPersona)
+        if (HttpContext.User.Identity?.IsAuthenticated == true && SesionCookie.PersonaDe(HttpContext.User) is int idPersona)
         {
             try
             {

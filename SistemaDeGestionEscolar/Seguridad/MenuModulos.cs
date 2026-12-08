@@ -81,8 +81,11 @@ public static class MenuModulos
             new("Estadísticas de uso", "/Estrella/Uso/Index", "analytics", "Estrella", AdminBiblioteca, Tambien: ["/Estrella/Uso/Detalle"]),
             new("Multas y restricciones", "/Estrella/Multas", "block", "Estrella", AdminBiblioteca),
             new("Reglas de multa", "/Estrella/ReglasMulta", "rule", "Estrella", AdminBiblioteca),
-            new("Notificaciones", "/Estrella/Notificaciones", "notifications", "Estrella", PortalBiblioteca),
             new("Control de alertas", "/Estrella/Alertas", "notification_important", "Estrella", AdminBiblioteca),
+        ]),
+        new("Avisos personales",
+        [
+            new("Notificaciones", "/Estrella/Notificaciones", "notifications", "Sistema", []),
         ]),
     ];
 

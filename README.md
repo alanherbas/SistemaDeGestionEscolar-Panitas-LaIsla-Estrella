@@ -91,6 +91,15 @@ solo lo que su rol puede abrir.
 La consulta de malla (CU04) permite Director, Subdirector, Estudiante y Tutor; la asignación (CU03) continúa
 reservada a Director/Subdirector.
 
+Todos los roles pueden abrir **Avisos personales → Notificaciones** para consultar únicamente los mensajes
+dirigidos a su persona y marcarlos como leídos. Incluye los avisos de faltas recurrentes del tutor y Dirección,
+además de los avisos de biblioteca de sus prestatarios. Los avisos internos se publican en ese centro;
+su estado de entrega no representa un envío por correo. La generación mensual de faltas recurrentes
+coordina solicitudes simultáneas para evitar duplicados por inscripción y período.
+
+El listado y el detalle de préstamos muestran **Vencido** cuando la hora de devolución prevista ya pasó
+y quedan ejemplares pendientes. Ese mismo criterio se utiliza al filtrar, también con devoluciones parciales.
+
 ## Pruebas
 
 ```powershell

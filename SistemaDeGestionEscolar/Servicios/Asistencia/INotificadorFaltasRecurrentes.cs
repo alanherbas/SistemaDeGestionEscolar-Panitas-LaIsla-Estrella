@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using SistemaDeGestionEscolar.Datos;
 using SistemaDeGestionEscolar.Datos.Entidades;
 using SistemaDeGestionEscolar.Servicios.Comun;
@@ -15,11 +16,9 @@ public interface INotificadorFaltasRecurrentes
 }
 
 /// <summary>
-/// IMPLEMENTACIÓN PROVISIONAL de UC12. Santi la reemplaza por la definitiva (correo, contacto pendiente,
-/// reintentos...): basta registrar otra clase que implemente <see cref="INotificadorFaltasRecurrentes"/>
-/// en Program.cs en lugar de esta.
-/// Inserta una Notificacion 'FaltasRecurrentes' (canal Sistema) al tutor de contacto principal y a los
-/// Directores, sin repetir si ya existe una del mismo tipo para esa inscripción y período informado.
+/// Publica un aviso interno 'FaltasRecurrentes' para el tutor de contacto principal y los Directores.
+/// Coordina las solicitudes concurrentes por inscripción y período mediante un bloqueo transaccional.
+/// La entrega corresponde al centro personal de notificaciones (canal Sistema).
 /// </summary>
 public class NotificadorFaltasRecurrentesProvisional(
     GestionEscolarContext db,
@@ -35,6 +34,27 @@ public class NotificadorFaltasRecurrentesProvisional(
         var periodo = FormattableString.Invariant($"{mes:00}/{anio:0000}");
         var prefijo = $"Faltas recurrentes ({periodo})";
         var periodoAnterior = $"en {periodo}.";
+        // El bloqueo pertenece a la transacción y coordina también otras instancias del servidor.
+        await using var propia = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(ct) : null;
+        await using var comando = db.Database.GetDbConnection().CreateCommand();
+        comando.Transaction = db.Database.CurrentTransaction!.GetDbTransaction();
+        comando.CommandText = """
+            DECLARE @resultado int;
+            EXEC @resultado = sys.sp_getapplock @Resource = @recurso,
+                @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 15000;
+            SELECT @resultado;
+            """;
+        var recurso = comando.CreateParameter();
+        recurso.ParameterName = "@recurso";
+        recurso.Value = FormattableString.Invariant($"Asistencia.Faltas.{idInscripcion}.{anio}.{mes}");
+        comando.Parameters.Add(recurso);
+        var bloqueo = Convert.ToInt32(await comando.ExecuteScalarAsync(ct));
+        if (bloqueo < 0)
+        {
+            ct.ThrowIfCancellationRequested();
+            throw new InvalidOperationException("No se pudo reservar el aviso mensual. Reintente la operación.");
+        }
         var yaNotificado = await db.Notificaciones.AnyAsync(n => n.Tipo == Tipo && n.EntidadReferencia == "Inscripcion"
             && n.IdReferencia == idInscripcion
             && (n.Asunto.StartsWith(prefijo) || n.Mensaje.Contains(periodoAnterior)), ct);
@@ -58,6 +78,16 @@ public class NotificadorFaltasRecurrentesProvisional(
         foreach (var idTutor in tutores)
             notificaciones.Crear(idTutor, Tipo, asunto, mensaje, "Inscripcion", idInscripcion);
         await notificaciones.NotificarDirectoresAsync(Tipo, asunto, mensaje, "Inscripcion", idInscripcion, ct);
+        foreach (var aviso in db.ChangeTracker.Entries<Notificacion>()
+            .Where(e => e.State == EntityState.Added && e.Entity.Tipo == Tipo
+                && e.Entity.IdReferencia == idInscripcion).Select(e => e.Entity))
+        {
+            // La entrega interna se confirma junto al registro; no implica envío por correo.
+            aviso.Estado = "Enviada";
+            aviso.FechaEnvio = aviso.FechaCreacion;
+            aviso.Intentos = 1;
+        }
         await db.SaveChangesAsync(ct);
+        if (propia is not null) await propia.CommitAsync(ct);
     }
 }

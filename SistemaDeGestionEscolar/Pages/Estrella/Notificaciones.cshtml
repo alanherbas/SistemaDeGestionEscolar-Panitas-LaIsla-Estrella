@@ -1,10 +1,10 @@
 @page
 @model global::Estrella.Web.Pages.Estrella.NotificacionesModel
 @{
-    ViewData["Title"] = "Centro de notificaciones (CU07)";
+    ViewData["Title"] = "Centro de notificaciones";
     var filtros = SgeUi.Filtros(("noLeidas", Model.Filtro.NoLeidas), ("tamanoPagina", Model.Filtro.TamanoPagina));
 }
-<partial name="_Cabecera" model='new Cabecera("Centro de notificaciones (CU07)", "Revisa los avisos de biblioteca sobre devoluciones, vencimientos y restricciones.")' />
+<partial name="_Cabecera" model='new Cabecera("Centro de notificaciones", "Revisa tus avisos académicos y de biblioteca.")' />
 @if (Model.Confirmacion is { } confirmacion)
 {
     <p class="card resultado-operacion" role="status"><sge-icon name="check_circle" /> @confirmacion</p>
@@ -47,14 +47,14 @@
         {
             <partial name="_Estado" model='PanelEstado.Vacio(
                 resultado.Avisos.Total > 0 ? "No hay avisos en esta página" : Model.Filtro.NoLeidas ? "Estás al día" : "Todavía no tienes avisos",
-                resultado.Avisos.Total > 0 ? "Vuelve a una página anterior." : "Aquí encontrarás los avisos entregados por biblioteca.")' />
+                resultado.Avisos.Total > 0 ? "Vuelve a una página anterior." : "Aquí encontrarás tus avisos académicos y de biblioteca.")' />
         }
         else
         {
             <ul class="avisos-lista">
                 @foreach (var aviso in resultado.Avisos.Items)
                 {
-                    var nuevo = aviso.Estado == EntregaAlerta.Enviada;
+                    var nuevo = aviso.Estado != EntregaAlerta.Leida;
                     <li class="aviso @(nuevo ? "aviso-nuevo" : null)">
                         <span class="tile-icon"><sge-icon name="@(aviso.Tipo == TiposAlerta.Restriccion ? "block" : "notifications")" /></span>
                         <div class="aviso-contenido">

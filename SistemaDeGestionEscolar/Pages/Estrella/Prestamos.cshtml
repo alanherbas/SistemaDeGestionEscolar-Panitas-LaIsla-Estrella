@@ -16,11 +16,12 @@
 </form>
 @if (Model.Filas.Count == 0) { <p>No se encontraron préstamos.</p> }
 else {
+<div class="table-scroll" role="region" aria-label="Préstamos registrados" tabindex="0">
 <table><thead><tr><th>Préstamo</th><th>Prestatario</th><th>Devolución prevista</th><th>Estado</th></tr></thead><tbody>
 @foreach (var p in Model.Filas) {
-<tr><td><a asp-route-prestamo="@p.IdPrestamo" asp-route-Buscar="@Model.Buscar" asp-route-Estado="@Model.Estado">#@p.IdPrestamo</a></td><td>@p.IdPersonaPrestatarioNavigation.Nombres @p.IdPersonaPrestatarioNavigation.Apellidos</td><td>@p.FechaDevolucionPrevista.ToString("dd/MM/yyyy HH:mm")</td><td>@p.Estado</td></tr>
+<tr><td><a asp-route-prestamo="@p.IdPrestamo" asp-route-Buscar="@Model.Buscar" asp-route-Estado="@Model.Estado">#@p.IdPrestamo</a></td><td>@p.IdPersonaPrestatarioNavigation.Nombres @p.IdPersonaPrestatarioNavigation.Apellidos</td><td>@p.FechaDevolucionPrevista.ToString("dd/MM/yyyy HH:mm")</td><td>@Model.EstadoVisible(p)</td></tr>
 }
-</tbody></table>
+</tbody></table></div>
 }
 <h2>Solicitudes aprobadas sin entregar</h2>
 @if (Model.Aprobadas.Count == 0) { <p>No hay entregas pendientes.</p> }
@@ -40,7 +41,7 @@ else {
 </fieldset><button class="button button-primary">Confirmar entrega física</button></form>
 } else if (Model.Detalle is { } d) {
 <h2>Detalle del préstamo #@d.IdPrestamo</h2>
-<p>@d.IdPersonaPrestatarioNavigation.Nombres @d.IdPersonaPrestatarioNavigation.Apellidos · @d.Estado</p>
+<p>@d.IdPersonaPrestatarioNavigation.Nombres @d.IdPersonaPrestatarioNavigation.Apellidos · @Model.EstadoVisible(d)</p>
 <p>Entrega: @d.FechaPrestamo.ToString("dd/MM/yyyy HH:mm")<br/>Devolución prevista: @d.FechaDevolucionPrevista.ToString("dd/MM/yyyy HH:mm")</p>
 <ul>@foreach(var item in d.DetallePrestamo) { <li>@item.IdEjemplarNavigation.CodigoInventario · @item.IdEjemplarNavigation.IdRecursoNavigation.Nombre</li> }</ul>
 <a class="button button-secondary" asp-page="/Estrella/Devoluciones" asp-route-idPrestamo="@d.IdPrestamo">Ver devolución de este préstamo</a>

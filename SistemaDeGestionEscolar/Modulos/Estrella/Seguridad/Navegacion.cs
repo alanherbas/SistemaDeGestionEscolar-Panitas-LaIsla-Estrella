@@ -8,6 +8,7 @@ public static class PoliticasEstrella
     public const string Biblioteca = "Estrella.Biblioteca";
     public const string Solicitudes = "Estrella.Solicitudes";
     public const string Portal = "Estrella.Portal";
+    public const string AvisosPersonales = "Sistema.AvisosPersonales";
 }
 
 public sealed record Pantalla(string Pagina, string Ruta, string Politica, bool ConId = false, bool IdOpcional = false);
@@ -30,7 +31,7 @@ public static class Navegacion
         new("/Estrella/Uso/Detalle", "/Estrella/Uso/Detalle", PoliticasEstrella.Administracion, true),
         new("/Estrella/Multas", "/Estrella/Multas", PoliticasEstrella.Administracion),
         new("/Estrella/ReglasMulta", "/Estrella/ReglasMulta", PoliticasEstrella.Administracion),
-        new("/Estrella/Notificaciones", "/Estrella/Notificaciones", PoliticasEstrella.Portal),
+        new("/Estrella/Notificaciones", "/Estrella/Notificaciones", PoliticasEstrella.AvisosPersonales),
         new("/Estrella/Alertas", "/Estrella/Alertas", PoliticasEstrella.Administracion)
     ]);
 
@@ -47,6 +48,7 @@ public static class Navegacion
         PoliticasEstrella.Biblioteca => [RolesEstrella.Bibliotecario],
         PoliticasEstrella.Solicitudes => [RolesEstrella.Bibliotecario, RolesEstrella.Docente, RolesEstrella.Estudiante],
         PoliticasEstrella.Portal => [RolesEstrella.Estudiante, RolesEstrella.Docente],
+        PoliticasEstrella.AvisosPersonales => ["Director", "Subdirector", "Secretario", "Administrativo", "Docente", "Estudiante", "Tutor", "Bibliotecario"],
         _ => []
     };
 
