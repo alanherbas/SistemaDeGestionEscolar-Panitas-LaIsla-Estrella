@@ -1,0 +1,7 @@
+@page
+@model global::Estrella.Web.Pages.Estrella.Historial.PersonalModel
+@{
+    ViewData["Title"] = "Historial personal de préstamos (CU04)";
+}
+<partial name="_Cabecera" model='new Cabecera("Historial personal de préstamos (CU04)", "Revisa tus préstamos, las fechas de devolución y los ejemplares de cada operación.")' />
+<partial name="_HistorialPrestamos" model="Model" />
