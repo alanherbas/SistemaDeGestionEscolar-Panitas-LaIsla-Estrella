@@ -83,11 +83,13 @@ El comando pide en la terminal la contraseña de `estrella.prueba.estudiante`, `
 | `drojas` | Administrativo | Registrar/buscar/modificar inscripciones y retiros (CU05, CU06, CU08) |
 | `lfernandez`, `rgutierrez`, `psuarez`, `gmontano`, `osalvatierra`, `vanez`, `hchoque` | Docente | Calificaciones, tareas, asistencia, justificaciones, reportes, solicitudes; catálogo y préstamos personales de biblioteca |
 | `cvargas` | Bibliotecario | Biblioteca completa: inventario, solicitudes, préstamos, devoluciones, historial, estadísticas, multas, alertas |
-| `rperez`, `mgutierrez` | Tutor | Calificaciones y asistencia de sus hijos (`mgutierrez` tiene dos: Andrea y Alejandro) |
-| `vperez`, `agutierrez` | Estudiante | Calificaciones, tareas y horario; catálogo, solicitudes y préstamos de biblioteca |
+| `rperez`, `mgutierrez` | Tutor | Consulta de malla curricular; calificaciones y asistencia de sus hijos (`mgutierrez` tiene dos: Andrea y Alejandro) |
+| `vperez`, `agutierrez` | Estudiante | Consulta de malla curricular; calificaciones, tareas y horario; catálogo, solicitudes y préstamos de biblioteca |
 
 La anulación de inscripciones (CU07) es exclusiva de Director/Subdirector. El menú lateral muestra a cada usuario
 solo lo que su rol puede abrir.
+La consulta de malla (CU04) permite Director, Subdirector, Estudiante y Tutor; la asignación (CU03) continúa
+reservada a Director/Subdirector.
 
 ## Pruebas
 

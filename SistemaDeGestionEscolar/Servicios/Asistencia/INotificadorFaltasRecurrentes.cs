@@ -19,20 +19,25 @@ public interface INotificadorFaltasRecurrentes
 /// reintentos...): basta registrar otra clase que implemente <see cref="INotificadorFaltasRecurrentes"/>
 /// en Program.cs en lugar de esta.
 /// Inserta una Notificacion 'FaltasRecurrentes' (canal Sistema) al tutor de contacto principal y a los
-/// Directores, sin repetir si ya existe una del mismo tipo para esa inscripción en el mismo mes.
+/// Directores, sin repetir si ya existe una del mismo tipo para esa inscripción y período informado.
 /// </summary>
 public class NotificadorFaltasRecurrentesProvisional(
     GestionEscolarContext db,
-    NotificacionService notificaciones,
-    IReloj reloj) : INotificadorFaltasRecurrentes
+    NotificacionService notificaciones) : INotificadorFaltasRecurrentes
 {
     public const string Tipo = "FaltasRecurrentes";
 
     public async Task NotificarAsync(int idInscripcion, int anio, int mes, int faltas, int atrasos, CancellationToken ct = default)
     {
-        var inicioMes = new DateTime(reloj.Ahora.Year, reloj.Ahora.Month, 1);
+        // El período informado puede ser anterior al día de registro (asistencia tardía autorizada).
+        // La fecha de creación sigue siendo la real; la identidad del aviso es inscripción + período.
+        _ = new DateOnly(anio, mes, 1);
+        var periodo = FormattableString.Invariant($"{mes:00}/{anio:0000}");
+        var prefijo = $"Faltas recurrentes ({periodo})";
+        var periodoAnterior = $"en {periodo}.";
         var yaNotificado = await db.Notificaciones.AnyAsync(n => n.Tipo == Tipo && n.EntidadReferencia == "Inscripcion"
-            && n.IdReferencia == idInscripcion && n.FechaCreacion >= inicioMes && n.FechaCreacion < inicioMes.AddMonths(1), ct);
+            && n.IdReferencia == idInscripcion
+            && (n.Asunto.StartsWith(prefijo) || n.Mensaje.Contains(periodoAnterior)), ct);
         if (yaNotificado) return;
 
         var datos = await db.Inscripciones.AsNoTracking().Where(i => i.IdInscripcion == idInscripcion)
@@ -44,9 +49,9 @@ public class NotificadorFaltasRecurrentesProvisional(
             }).FirstOrDefaultAsync(ct);
         if (datos is null) return;
 
-        var asunto = $"Faltas recurrentes de {datos.Estudiante}";
+        var asunto = $"{prefijo} de {datos.Estudiante}";
         var mensaje = $"{datos.Estudiante} ({datos.Curso}) acumula {faltas} falta(s) y {atrasos} atraso(s) sin justificar " +
-                      $"en {mes:00}/{anio}. Comuníquese con dirección.";
+                      $"en {periodo}. Comuníquese con dirección.";
 
         var tutores = await db.EstudiantesTutores.Where(t => t.IdEstudiante == datos.IdEstudiante && t.EsContactoPrincipal)
             .Select(t => t.IdTutor).ToListAsync(ct);

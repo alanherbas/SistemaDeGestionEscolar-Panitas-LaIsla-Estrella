@@ -174,7 +174,8 @@ builder.Services.AddRazorPages(opciones =>
     c.AllowAnonymousToPage("/Privacy");
 
     // Panitas
-    c.AuthorizeFolder("/MallaCurricular", Politicas.MallaCurricular);
+    c.AuthorizeFolder("/MallaCurricular", Politicas.ConsultarMallaCurricular);
+    c.AuthorizePage("/MallaCurricular/Asignar", Politicas.MallaCurricular);
     c.AuthorizeFolder("/Inscripciones", Politicas.GestionInscripciones);
     c.AuthorizePage("/Inscripciones/Anular", Politicas.AnularInscripcion);
     c.AuthorizeFolder("/Retiros", Politicas.GestionInscripciones);

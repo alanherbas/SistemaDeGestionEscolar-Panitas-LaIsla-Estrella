@@ -24,8 +24,10 @@ public static class Politicas
     public const string GestionInscripciones = "Panitas.GestionInscripciones";
     /// <summary>CU07: anular inscripción (acción exclusiva de Dirección).</summary>
     public const string AnularInscripcion = "Panitas.AnularInscripcion";
-    /// <summary>CU03-CU04: asignar y consultar la malla curricular.</summary>
+    /// <summary>CU03: asignar la malla curricular.</summary>
     public const string MallaCurricular = "Panitas.MallaCurricular";
+    /// <summary>CU04: consultar la malla curricular sin modificar sus asignaciones.</summary>
+    public const string ConsultarMallaCurricular = "Panitas.ConsultarMallaCurricular";
 
     public const string ClaimIdUsuario = "idUsuario";
     public const string ClaimIdPersona = "idPersona";
@@ -47,5 +49,7 @@ public static class Politicas
             .RequireClaim(ClaimRol, RolDirector, RolSubdirector));
         opciones.AddPolicy(MallaCurricular, p => p.RequireAuthenticatedUser()
             .RequireClaim(ClaimRol, RolDirector, RolSubdirector));
+        opciones.AddPolicy(ConsultarMallaCurricular, p => p.RequireAuthenticatedUser()
+            .RequireClaim(ClaimRol, RolDirector, RolSubdirector, RolEstudiante, RolTutor));
     }
 }

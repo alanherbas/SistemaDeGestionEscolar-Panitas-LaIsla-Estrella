@@ -197,6 +197,9 @@ dialog .panel-body p + p { margin-top: 0; }
 @media (max-width: 640px) {
   .form-grid, .info-grid { grid-template-columns: 1fr; }
   .content { padding: 16px; }
+  .topbar { height: auto; flex-wrap: wrap; padding: 12px 16px; }
+  .topbar > div:first-child { flex-basis: 100%; min-width: 0; }
+  .topbar-right { max-width: 100%; flex-wrap: wrap; gap: 8px; }
   .user div { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

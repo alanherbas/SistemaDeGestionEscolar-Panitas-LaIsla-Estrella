@@ -32,6 +32,7 @@ public static class MenuModulos
 
     private static readonly string[] Inscripciones = [Secretario, Administrativo, Director, Subdirector];
     private static readonly string[] Malla = [Director, Subdirector];
+    private static readonly string[] ConsultaMalla = [Director, Subdirector, Estudiante, Tutor];
     private static readonly string[] AdminBiblioteca = [Director, Bibliotecario];
     private static readonly string[] PortalBiblioteca = [Estudiante, Docente];
 
@@ -42,7 +43,7 @@ public static class MenuModulos
             new("Materias", "/Academico/Materias/Index", "book_2", "Panitas", [Director], "CU01", ["/Academico/Materias/Guardar"]),
             new("Cursos y paralelos", "/Academico/Cursos/Index", "meeting_room", "Panitas", [Director], "CU02", ["/Academico/Cursos/Guardar"]),
             new("Asignar malla curricular", "/MallaCurricular/Asignar", "account_tree", "Panitas", Malla, "CU03"),
-            new("Consultar malla curricular", "/MallaCurricular/Consultar", "table_view", "Panitas", Malla, "CU04"),
+            new("Consultar malla curricular", "/MallaCurricular/Consultar", "table_view", "Panitas", ConsultaMalla, "CU04"),
         ]),
         new("Inscripciones",
         [

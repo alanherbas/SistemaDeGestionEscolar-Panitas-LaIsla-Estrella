@@ -160,7 +160,7 @@ public sealed class ConsultaInscritosTests(BaseSqlPrueba database) : IClassFixtu
         await using var browser=await playwright.Chromium.LaunchAsync(new(){Headless=true,Channel=Environment.GetEnvironmentVariable("PANITAS_BROWSER_CHANNEL")});
         await using var context=await browser.NewContextAsync(new(){BaseURL=http.BaseAddress!.ToString(),IgnoreHTTPSErrors=true,ExtraHTTPHeaders=new Dictionary<string,string>{{"X-Test-Role","Director"}},ViewportSize=new(){Width=1440,Height=1050}});
         var page=await context.NewPageAsync();var errores=new List<string>();page.PageError+=(_,e)=>errores.Add(e);
-        await page.GotoAsync("/");await page.GetByRole(AriaRole.Link,new(){Name="CU09 Consultar estudiantes inscritos César Aliaga"}).ClickAsync();
+        await page.GotoAsync("/");await page.Locator("a[href='/Director/EstudiantesInscritos']").First.ClickAsync();
         await page.Locator("#Curso").SelectOptionAsync("1");
         await Expect(page.Locator("#Paralelo option")).ToHaveCountAsync(3);
         await page.Locator("#Paralelo").SelectOptionAsync("1");await page.Locator("#Estado").SelectOptionAsync("Todos");
@@ -177,7 +177,8 @@ public sealed class ConsultaInscritosTests(BaseSqlPrueba database) : IClassFixtu
         await page.Locator("#Curso").SelectOptionAsync("2");
         await Expect(page.Locator("#Paralelo option[value='1']")).ToHaveCountAsync(0);
         await page.SetViewportSizeAsync(390,844);
-        Assert.True(await page.EvaluateAsync<bool>("document.documentElement.scrollWidth <= innerWidth + 1"));
+        var desborde=await page.EvaluateAsync<string>("JSON.stringify([...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,12).map(e=>({tag:e.tagName,clase:e.className,ancho:e.getBoundingClientRect().width})))");
+        Assert.True(await page.EvaluateAsync<bool>("document.documentElement.scrollWidth <= innerWidth + 1"),desborde);
         Assert.Empty(errores);
     }
 }
