@@ -1,0 +1,94 @@
+@page
+@model SistemaDeGestionEscolar.Pages.Director.RecurrenciasModel
+@{
+    ViewData["Title"] = "Faltas y atrasos recurrentes";
+    Layout = "_LayoutAcademico";
+}
+<partial name="_Mensajes" model="Model" />
+
+<form method="get" class="card card-body mb-4">
+    <input type="hidden" name="buscar" value="true" />
+    <div class="row g-3 align-items-start">
+        <div class="col-md">
+            <label asp-for="IdPeriodo" class="form-label">Periodo</label>
+            <select asp-for="IdPeriodo" asp-items="Model.Periodos" class="form-select" required><option value="">Seleccione</option></select>
+            <span asp-validation-for="IdPeriodo" class="text-danger"></span>
+        </div>
+        <div class="col-md">
+            <label asp-for="Nivel" class="form-label">Nivel</label>
+            <select asp-for="Nivel" asp-items="Model.Niveles" class="form-select"><option value="">Todos</option></select>
+            <span asp-validation-for="Nivel" class="text-danger"></span>
+        </div>
+        <div class="col-md">
+            <label asp-for="IdCurso" class="form-label">Curso</label>
+            <select asp-for="IdCurso" asp-items="Model.Cursos" class="form-select"><option value="">Todos</option></select>
+            <span asp-validation-for="IdCurso" class="text-danger"></span>
+        </div>
+        <div class="col-md">
+            <label asp-for="Umbral" class="form-label">Umbral por tipo de incidencia</label>
+            <input asp-for="Umbral" type="number" min="1" required class="form-control" />
+            <span asp-validation-for="Umbral" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="mt-3"><button type="submit" class="btn btn-primary">Buscar</button></div>
+</form>
+
+@if (Model.Resultados is { Count: 0 })
+{
+    <p class="alert alert-info" role="status">No hay estudiantes con incidencias recurrentes bajo los criterios seleccionados.</p>
+}
+else if (Model.Resultados is not null)
+{
+    <section id="resultados" class="card card-body mb-4" aria-labelledby="titulo-resultados">
+        <h2 id="titulo-resultados" class="h5">Estudiantes que alcanzan el umbral</h2>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th scope="col">Estudiante</th><th scope="col">Curso</th><th scope="col">Faltas</th><th scope="col">Atrasos</th></tr></thead>
+                <tbody>
+                @foreach (var fila in Model.Resultados)
+                {
+                    <tr>
+                        <th scope="row"><a data-detalle-incidencias asp-page="./Recurrencias" asp-route-buscar="true" asp-route-IdPeriodo="@Model.IdPeriodo"
+                            asp-route-Nivel="@Model.Nivel" asp-route-IdCurso="@Model.IdCurso" asp-route-Umbral="@Model.Umbral"
+                            asp-route-idInscripcion="@fila.IdInscripcion" asp-fragment="detalle">@fila.Nombre</a></th>
+                        <td>@fila.Curso</td>
+                        <td><span class="badge text-bg-danger">@fila.Faltas</span></td>
+                        <td><span class="badge text-bg-warning">@fila.Atrasos</span></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+<div id="panel-detalle">
+@if (Model.Seleccionado is { } estudiante)
+{
+    <section id="detalle" class="card card-body" aria-labelledby="titulo-detalle" tabindex="-1">
+        <h2 id="titulo-detalle" class="h5">Historial de @estudiante.Nombre</h2>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th scope="col">Fecha</th><th scope="col">Materia</th><th scope="col">Incidencia</th><th scope="col">Hora de llegada</th><th scope="col">Observaciones</th></tr></thead>
+                <tbody>
+                @foreach (var fila in Model.Detalle)
+                {
+                    <tr>
+                        <td>@Formato.Fecha(fila.Fecha)</td><td>@fila.Materia</td>
+                        <td><span class="badge @(fila.Estado == "Falta" ? "text-bg-danger" : "text-bg-warning")">@fila.Estado</span></td>
+                        <td>@(fila.HoraLlegada is { } hora ? Formato.Hora(hora) : "—")</td>
+                        <td>@(string.IsNullOrWhiteSpace(fila.Observacion) ? "No se registraron comentarios." : fila.Observacion)</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <a asp-page="./Recurrencias" asp-route-buscar="true" asp-route-IdPeriodo="@Model.IdPeriodo" asp-route-Nivel="@Model.Nivel"
+           asp-route-IdCurso="@Model.IdCurso" asp-route-Umbral="@Model.Umbral" asp-fragment="resultados">Volver a la lista</a>
+    </section>
+}
+</div>
+<p id="error-detalle" class="alert alert-danger" role="alert" hidden></p>
+
+@section Scripts {
+    <script src="~/js/recurrencias.js" asp-append-version="true"></script>
+}

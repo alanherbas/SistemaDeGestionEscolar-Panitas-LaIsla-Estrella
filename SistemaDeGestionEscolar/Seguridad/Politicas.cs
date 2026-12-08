@@ -11,6 +11,7 @@ public static class Politicas
 
     public const string Profesor = "Profesor";
     public const string Director = "Director";
+    public const string DirectorOTutor = "DirectorOTutor";
     public const string ProfesorODirector = "ProfesorODirector";
     public const string Secretaria = "Secretaria";
     public const string Estudiante = "Estudiante";
@@ -25,6 +26,7 @@ public static class Politicas
     {
         opciones.AddPolicy(Profesor, p => p.RequireAuthenticatedUser().RequireClaim(ClaimRol, RolDocente));
         opciones.AddPolicy(Director, p => p.RequireAuthenticatedUser().RequireClaim(ClaimRol, RolDirector));
+        opciones.AddPolicy(DirectorOTutor, p => p.RequireAuthenticatedUser().RequireClaim(ClaimRol, RolDirector, RolTutor));
         opciones.AddPolicy(Secretaria, p => p.RequireAuthenticatedUser().RequireClaim(ClaimRol, RolSecretario));
         opciones.AddPolicy(Estudiante, p => p.RequireAuthenticatedUser().RequireClaim(ClaimRol, RolEstudiante));
         opciones.AddPolicy(EstudianteOTutor, p => p.RequireAuthenticatedUser().RequireClaim(ClaimRol, RolEstudiante, RolTutor));

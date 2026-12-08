@@ -32,13 +32,12 @@
                     <li class="list-group-item d-flex flex-wrap justify-content-between gap-2 @(c.SuperaLimite ? "list-group-item-danger" : "")">
                         <span>@c.Nombre <span class="academico-estado" data-estado="@c.Estado">@c.Estado</span></span>
                         <span>@c.Faltas falta(s), @c.Atrasos atraso(s)
-                            @if (c.SuperaLimite) { <strong> - superó el límite: se avisó a los responsables</strong> }</span>
+                            @if (c.SuperaLimite) { <strong> · Superó el límite mensual</strong> }</span>
                     </li>
                 }
             </ul>
         </div>
     }
-    @foreach (var aviso in r.Avisos) { <div class="alert alert-warning">@aviso</div> }
     <div class="d-flex flex-wrap gap-2">
         <a class="btn btn-primary" asp-page="Registrar" asp-route-Elegir="true">Registrar otra clase</a>
         <a class="btn btn-outline-secondary" asp-page="Registrar" asp-route-IdBloque="@r.Clase.IdBloque" asp-route-Fecha="@iso(r.Fecha)">Ver o corregir esta asistencia</a>

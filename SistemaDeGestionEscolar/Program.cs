@@ -48,8 +48,9 @@ builder.Services.AddScoped<ConsultaEstudiantilService>();
 builder.Services.AddScoped<RegistroAsistenciaService>();
 builder.Services.AddScoped<JustificacionService>();
 builder.Services.AddScoped<SolicitudAutorizacionService>();
-// UC12 es de Santi: esta implementación provisional se reemplaza registrando la definitiva aquí.
-builder.Services.AddScoped<INotificadorFaltasRecurrentes, NotificadorFaltasRecurrentesProvisional>();
+builder.Services.AddScoped<ConsultaRecurrenciasService>();
+builder.Services.AddScoped<NotificadorFaltasRecurrentes>();
+builder.Services.AddHostedService<ProcesadorAlertasAsistencia>();
 
 builder.Services.AddRazorPages(opciones =>
 {
@@ -66,6 +67,7 @@ builder.Services.AddRazorPages(opciones =>
     opciones.Conventions.AuthorizeFolder("/Consultas", Politicas.EstudianteOTutor);
     opciones.Conventions.AuthorizeFolder("/Profesor", Politicas.Profesor);
     opciones.Conventions.AuthorizeFolder("/Director", Politicas.Director);
+    opciones.Conventions.AuthorizePage("/Notificaciones/Asistencia", Politicas.DirectorOTutor);
     opciones.Conventions.AuthorizeFolder("/Asistencia", Politicas.ProfesorODirector);
     opciones.Conventions.AuthorizePage("/Asistencia/Registrar", Politicas.Profesor);
 });

@@ -1,0 +1,40 @@
+@page
+@model SistemaDeGestionEscolar.Pages.Notificaciones.AsistenciaModel
+@{
+    ViewData["Title"] = "Alertas de asistencia";
+    Layout = "_LayoutAcademico";
+}
+
+@if (Model.Alertas.Count == 0)
+{
+    <p class="alert alert-info" role="status">No hay alertas de asistencia en esta página.</p>
+}
+else
+{
+    <ul class="list-group mb-3" aria-label="Alertas recibidas">
+    @foreach (var alerta in Model.Alertas)
+    {
+        <li class="list-group-item p-3">
+            <div class="d-flex flex-wrap gap-2 justify-content-between">
+                <h2 class="h6 mb-0">@alerta.Asunto</h2>
+                <time datetime="@alerta.FechaCreacion.ToString("s")" class="text-body-secondary">@Formato.FechaHora(alerta.FechaCreacion)</time>
+            </div>
+            <p class="mb-0 mt-2">@alerta.Mensaje</p>
+        </li>
+    }
+    </ul>
+}
+
+@if (Model.Pagina > 1 || Model.HaySiguiente)
+{
+    <nav class="d-flex gap-3" aria-label="Páginas de alertas">
+        @if (Model.Pagina > 1)
+        {
+            <a class="btn btn-outline-secondary" asp-page="./Asistencia" asp-route-pagina="@(Model.Pagina - 1)">Anterior</a>
+        }
+        @if (Model.HaySiguiente)
+        {
+            <a class="btn btn-outline-secondary" asp-page="./Asistencia" asp-route-pagina="@(Model.Pagina + 1)">Siguiente</a>
+        }
+    </nav>
+}

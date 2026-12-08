@@ -18,7 +18,10 @@
     {
         enlaces.Add(("/Director/Solicitudes", "Autorizaciones", "escudo"));
         enlaces.Add(("/Asistencia/Justificar", "Historial de asistencia", "asistencia"));
+        enlaces.Add(("/Director/Recurrencias", "Faltas y atrasos recurrentes", "grafico"));
     }
+    if (Usuario.EsDirector || Usuario.EsTutor)
+        enlaces.Add(("/Notificaciones/Asistencia", "Alertas de asistencia", "buzon"));
     if (Usuario.EsProfesor || Usuario.EsDirector)
         enlaces.Add(("/Reportes/Rendimiento", "Reportes de rendimiento", "grafico"));
     if (Usuario.EsSecretaria)

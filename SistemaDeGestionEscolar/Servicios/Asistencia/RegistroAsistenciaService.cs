@@ -32,8 +32,7 @@ public class MarcaAlumno
 public record ContadorAlumno(int IdInscripcion, string Nombre, string Estado, int Faltas, int Atrasos, bool SuperaLimite);
 
 public record ResultadoAsistencia(ClaseVista Clase, DateOnly Fecha, bool EraCorreccion, int Presentes, int Faltas, int Atrasos,
-    IReadOnlyList<string> Correcciones, IReadOnlyList<ContadorAlumno> Contadores, int MaxFaltasMes, int MaxAtrasosMes,
-    IReadOnlyList<string> Avisos);
+    IReadOnlyList<string> Correcciones, IReadOnlyList<ContadorAlumno> Contadores, int MaxFaltasMes, int MaxAtrasosMes);
 
 public record SolicitudTardia(int IdSolicitud, int IdBloque, DateOnly Fecha, string Clase, string Motivo, string Estado,
     bool Usada, DateTime FechaSolicitud)
@@ -47,9 +46,8 @@ public partial class RegistroAsistenciaService(
     ContextoAcademicoService contexto,
     AuditoriaService auditoria,
     NotificacionService notificaciones,
-    INotificadorFaltasRecurrentes notificadorFaltas,
-    IReloj reloj,
-    ILogger<RegistroAsistenciaService> log)
+    NotificadorFaltasRecurrentes notificadorFaltas,
+    IReloj reloj)
 {
     private static readonly string[] Estados = ["Presente", "Falta", "Atraso"];
 
@@ -182,6 +180,7 @@ public partial class RegistroAsistenciaService(
                 if (solicitud is not null) solicitud.IdSesionClase = sesion.IdSesionClase;
                 auditoria.Registrar(idUsuario, "Crear", "SesionClase", sesion.IdSesionClase, "estado", null, "Registrada",
                     fecha < reloj.Hoy ? "Registro tardío autorizado por el Director" : null);
+                notificadorFaltas.EncolarEvaluacion(sesion.IdSesionClase);
                 await db.SaveChangesAsync(ct);
             }
             else
@@ -218,6 +217,7 @@ public partial class RegistroAsistenciaService(
                 }
                 if (correcciones.Count == 0 && !db.ChangeTracker.HasChanges())
                     throw new ErrorNegocio("No hay cambios que guardar: la asistencia es igual a la ya registrada.");
+                notificadorFaltas.EncolarEvaluacion(idSesion);
                 await db.SaveChangesAsync(ct);
             }
             await tx.CommitAsync(ct);
@@ -246,7 +246,6 @@ public partial class RegistroAsistenciaService(
             .ToDictionaryAsync(m => m.IdInscripcion, ct);
 
         var contadores = new List<ContadorAlumno>();
-        var avisos = new List<string>();
         foreach (var f in marcados)
         {
             mensual.TryGetValue(f.Alumno.IdInscripcion, out var m);
@@ -254,22 +253,11 @@ public partial class RegistroAsistenciaService(
             var atrasos = m?.AtrasosSinJustificar ?? 0;
             var supera = faltas > maxFaltas || atrasos > maxAtrasos;
             contadores.Add(new ContadorAlumno(f.Alumno.IdInscripcion, f.Alumno.Nombre, f.Estado, faltas, atrasos, supera));
-            if (!supera) continue;
-            try
-            {
-                await notificadorFaltas.NotificarAsync(f.Alumno.IdInscripcion, hoja.Fecha.Year, hoja.Fecha.Month, faltas, atrasos, ct);
-            }
-            catch (Exception ex)
-            {
-                // La asistencia ya quedó guardada; el aviso se puede reintentar al registrar otra clase.
-                log.LogError(ex, "No se pudo notificar faltas recurrentes de la inscripción {Id}", f.Alumno.IdInscripcion);
-                avisos.Add($"No se pudo enviar el aviso de faltas recurrentes de {f.Alumno.Nombre}.");
-            }
         }
 
         return new ResultadoAsistencia(hoja.Clase, hoja.Fecha, eraCorreccion,
             finales.Count(f => f.Estado == "Presente"), finales.Count(f => f.Estado == "Falta"), finales.Count(f => f.Estado == "Atraso"),
-            correcciones, contadores, parametro?.MaxFaltasMes ?? 0, parametro?.MaxAtrasosMes ?? 0, avisos);
+            correcciones, contadores, parametro?.MaxFaltasMes ?? 0, parametro?.MaxAtrasosMes ?? 0);
     }
 
     // ---------- 2.b: registro de un día anterior con autorización ----------
