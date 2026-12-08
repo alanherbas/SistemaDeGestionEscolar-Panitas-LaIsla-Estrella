@@ -23,7 +23,8 @@ public sealed class ErroresAcademicosHandler(IProblemDetailsService problems, IL
                 ProblemDetails = new() { Status = http.Response.StatusCode, Title = "Operación académica no completada", Detail = academico.Message }
             });
         }
-        if (error is SqlException)
+        // Integración: solo para el catálogo; los demás módulos tratan sus propios errores de SQL.
+        if (error is SqlException && (http.Request.Path.StartsWithSegments("/api") || http.Request.Path.StartsWithSegments("/Academico")))
         {
             // El detalle técnico se mantiene fuera de la respuesta HTTP.
             logger.LogError("No se pudo completar el acceso a SQL Server. Identificador: {TraceId}", http.TraceIdentifier);

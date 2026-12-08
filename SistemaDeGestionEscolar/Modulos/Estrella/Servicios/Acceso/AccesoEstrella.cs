@@ -61,7 +61,9 @@ public sealed class AccesoEstrella(ICuentasEstrella cuentas, IHashContrasenas ha
             RolesEstrella.Docente => cuenta.TipoPersonalActivo == "Docente",
             RolesEstrella.Director => cuenta.TipoPersonalActivo == "Directivo",
             RolesEstrella.Bibliotecario => cuenta.TipoPersonalActivo == "Apoyo",
-            _ => false
+            // Integración: los demás roles del sistema (Secretario, Subdirector, Administrativo, Tutor)
+            // usan módulos de Panitas y La Isla; basta con que el usuario y su persona estén activos.
+            _ => true
         };
 
         return perfilActivo ? new(cuenta.IdUsuario, idPersona, cuenta.Nombre, cuenta.Rol) : null;

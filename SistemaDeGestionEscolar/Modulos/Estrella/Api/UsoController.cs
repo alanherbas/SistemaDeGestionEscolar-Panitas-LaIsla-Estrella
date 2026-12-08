@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Estrella.Web.Controllers.Api;
 
 [ApiController]
-[Authorize(Policy = Politicas.Administracion)]
+[Authorize(Policy = PoliticasEstrella.Administracion)]
 [Route("api/estrella/uso")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class UsoController(ConsultaUso uso) : ControllerBase

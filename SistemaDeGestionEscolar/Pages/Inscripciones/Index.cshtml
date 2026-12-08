@@ -1,5 +1,6 @@
 @page
 @model SistemaDeGestionEscolar.Pages.Inscripciones.IndexModel
+@inject UsuarioActual Usuario
 @{
     ViewData["Title"] = "Gestión de inscripciones";
     ViewData["Seccion"] = "Gestión de inscripciones";
@@ -82,7 +83,11 @@
                         }
                     </td>
                     <td class="actions">
-                        @if (noAnulable is null)
+                        @if (noAnulable is null && !(Usuario.EsDirector || Usuario.Rol == Politicas.RolSubdirector))
+                        {
+                            <span class="small muted" title="La anulación es exclusiva de Dirección">Anulable por Dirección</span>
+                        }
+                        else if (noAnulable is null)
                         {
                             <a asp-page="Anular" asp-route-id="@i.IdInscripcion" class="link link-danger">Anular</a>
                         }

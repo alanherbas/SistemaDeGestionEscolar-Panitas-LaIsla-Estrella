@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Estrella.Infrastructure.Datos;
 
-internal sealed class PrestamosPersonalesSql(GestionEscolarContext db, ConexionEscolar conexion) : IPrestamosPersonales
+internal sealed class PrestamosPersonalesSql(EstrellaContext db, ConexionEscolar conexion) : IPrestamosPersonales
 {
     public Task<bool> PerteneceAsync(int idPrestamo, int idPersona, CancellationToken ct) =>
         conexion.ConsultarAsync(() => db.PrestamosDelPrestatario(idPersona).AnyAsync(p => p.IdPrestamo == idPrestamo, ct));
@@ -12,6 +12,6 @@ internal sealed class PrestamosPersonalesSql(GestionEscolarContext db, ConexionE
 
 internal static class PrestamosDelPrestatarioSql
 {
-    public static IQueryable<Prestamo> PrestamosDelPrestatario(this GestionEscolarContext db, int? idPersona) =>
+    public static IQueryable<Prestamo> PrestamosDelPrestatario(this EstrellaContext db, int? idPersona) =>
         db.Prestamo.AsNoTracking().Where(p => idPersona == null || p.IdPersonaPrestatario == idPersona);
 }

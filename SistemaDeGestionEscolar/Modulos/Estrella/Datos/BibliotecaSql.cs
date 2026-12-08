@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Estrella.Infrastructure.Datos;
 
-internal sealed class BibliotecaSql(GestionEscolarContext db, ConexionEscolar conexion) : IDatosBiblioteca
+internal sealed class BibliotecaSql(EstrellaContext db, ConexionEscolar conexion) : IDatosBiblioteca
 {
     private const int TamanoPagina = 12;
 

@@ -16,7 +16,7 @@ public sealed record CuentaPrueba(string Usuario, string Rol, string Codigo, str
 public sealed class ConflictoAprovisionamientoException(string mensaje) : Exception(mensaje);
 
 public sealed class AprovisionamientoCuentas(
-    GestionEscolarContext db, ConexionEscolar conexion, IHashContrasenas hashes)
+    EstrellaContext db, ConexionEscolar conexion, IHashContrasenas hashes)
 {
     public const string BaseEsperada = "GestionEscolar3Grupos";
 

@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Estrella.Web.Pages.Estrella.Solicitudes;
 
-public sealed class IndexModel(GestionEscolarContext db, RelojEscolar reloj) : PageModel
+public sealed class IndexModel(EstrellaContext db, RelojEscolar reloj) : PageModel
 {
     public bool Gestion => User.IsInRole("Bibliotecario");
     public List<Solicitud> Filas { get; private set; } = [];

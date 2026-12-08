@@ -23,6 +23,11 @@ public sealed class ConsultaInscritosTests(BaseSqlPrueba database) : IClassFixtu
     {
         HttpContext=new DefaultHttpContext{User=new ClaimsPrincipal(rol is null?new ClaimsIdentity():new ClaimsIdentity([new Claim(ClaimTypes.Role,rol)],"Prueba"))}
     });
+    // Usuario con sesión iniciada (Directora, idUsuario 1) tal como lo arma el inicio de sesión integrado.
+    private static SistemaDeGestionEscolar.Seguridad.UsuarioActual Usuario() => new(new HttpContextAccessor
+    {
+        HttpContext=new DefaultHttpContext{User=SistemaDeGestionEscolar.Seguridad.Sesion.CrearPrincipal(1,null,"Directora","Director")}
+    });
     private async Task<int> Numero(string sql)
     {
         await using var cn=new SqlConnection(database.ConnectionString);await cn.OpenAsync();await using var cmd=new SqlCommand(sql,cn);return Convert.ToInt32(await cmd.ExecuteScalarAsync());
@@ -87,8 +92,8 @@ public sealed class ConsultaInscritosTests(BaseSqlPrueba database) : IClassFixtu
     [SqlFact]
     public async Task RegistroModificacionYAnulacionSeReflejanEnLaConsulta()
     {
-        var config=new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string,string?>{["ConnectionStrings:GestionEscolar"]=database.ConnectionString,["Sesion:IdUsuario"]="1"}).Build();
-        var modulo=new ModuloInscripciones(config);var sufijo=Guid.NewGuid().ToString("N")[..10];var rude="CU09"+sufijo;
+        var config=new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string,string?>{["ConnectionStrings:GestionEscolar"]=database.ConnectionString}).Build();
+        var modulo=new ModuloInscripciones(config,Usuario());var sufijo=Guid.NewGuid().ToString("N")[..10];var rude="CU09"+sufijo;
         var estudiante=new IM.Estudiante{Ci="CI"+sufijo,Nombres="Consulta",Apellidos="Integración",FechaNacimiento=new DateOnly(2013,5,10)};
         var constancia=await modulo.Registro.ConfirmarInscripcionAsync(estudiante,new(){IdGestion=2,IdCurso=1,IdParalelo=1,CodigoRude=rude},default);
         var id=await Numero($"SELECT idInscripcion FROM Constancia WHERE idConstancia={constancia}");
@@ -98,7 +103,7 @@ public sealed class ConsultaInscritosTests(BaseSqlPrueba database) : IClassFixtu
         Assert.Empty((await servicio.BuscarAsync(new(2,1,1,"Todos",rude),default)).Filas);
         Assert.Single((await servicio.BuscarAsync(new(2,1,2,"Todos",rude),default)).Filas);
         var conexion=new SistemaDeGestionEscolar.Data.ConexionSql(config);
-        var bajas=new SistemaDeGestionEscolar.Controllers.InscripcionesController(new(conexion),new(conexion,config),TimeProvider.System);
+        var bajas=new SistemaDeGestionEscolar.Controllers.InscripcionesController(new(conexion),Usuario(),TimeProvider.System);
         var resultado=await bajas.AnularInscripcionAsync(id,"Solicitud familiar","Integración CU09");Assert.True(resultado.Exito,resultado.Mensaje);
         Assert.Single((await servicio.BuscarAsync(new(2,1,2,"Anulada",rude),default)).Filas);
         Assert.Empty((await servicio.BuscarAsync(new(2,1,2,"Activa",rude),default)).Filas);
@@ -106,9 +111,9 @@ public sealed class ConsultaInscritosTests(BaseSqlPrueba database) : IClassFixtu
     [SqlFact]
     public async Task RetiroSeReflejaEnConsultaSinPerderCalificaciones()
     {
-        var config=new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string,string?>{["ConnectionStrings:GestionEscolar"]=database.ConnectionString,["Sesion:IdUsuario"]="1"}).Build();
+        var config=new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string,string?>{["ConnectionStrings:GestionEscolar"]=database.ConnectionString}).Build();
         var conexion=new SistemaDeGestionEscolar.Data.ConexionSql(config);
-        var retiros=new SistemaDeGestionEscolar.Controllers.RetirosController(new(conexion),new(conexion),new(conexion,config),TimeProvider.System);
+        var retiros=new SistemaDeGestionEscolar.Controllers.RetirosController(new(conexion),new(conexion),Usuario(),TimeProvider.System);
         var antes=await Numero("SELECT COUNT(*) FROM Calificacion WHERE idInscripcion=2");
         var resultado=await retiros.RegistrarRetiroAsync(new(){IdInscripcion=2,Tipo=SistemaDeGestionEscolar.Models.TipoRetiro.Retiro,Fecha=new DateTime(2026,11,30),MotivoPrincipal="Cambio de domicilio de la familia"});
         Assert.True(resultado.Exito,resultado.Mensaje);

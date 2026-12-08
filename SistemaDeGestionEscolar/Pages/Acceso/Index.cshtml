@@ -4,7 +4,7 @@
     Layout = "_Layout";
     ViewData["Title"] = "Acceso";
     ViewData["SinCabecera"] = true;
-    var orden = new[] { "Docente", "Director", "Secretario", "Secretaria" };
+    var orden = new[] { "Director", "Secretario", "Docente", "Bibliotecario", "Administrativo", "Estudiante", "Tutor" };
     var grupos = Model.Usuarios.GroupBy(u => u.Rol)
         .OrderBy(g => Array.IndexOf(orden, g.Key) is var i && i >= 0 ? i : orden.Length).ThenBy(g => g.Key).ToList();
     string Iniciales(string nombre) => string.Concat(nombre.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(n => n[0])).ToUpperInvariant();
@@ -15,9 +15,9 @@
         <div>
             <div class="acceso-regla" aria-hidden="true"></div>
             <h1>Sistema de Gestión Escolar</h1>
-            <p>Calificaciones, tareas y asistencia de la unidad educativa.</p>
+            <p>Inscripciones, seguimiento académico y biblioteca: los módulos de los grupos Panitas, La Isla y Estrella.</p>
         </div>
-        <p class="acceso-nota">El módulo de seguridad está simulado: no se pide contraseña.</p>
+        <p class="acceso-nota">Acceso de desarrollo: elige un usuario de prueba sin contraseña. Para entrar con contraseña usa <a href="/Cuenta/IniciarSesion">Iniciar sesión</a>.</p>
     </section>
     <section class="acceso-lista" aria-labelledby="titulo-acceso">
         <h2 id="titulo-acceso">¿Quién va a trabajar?</h2>

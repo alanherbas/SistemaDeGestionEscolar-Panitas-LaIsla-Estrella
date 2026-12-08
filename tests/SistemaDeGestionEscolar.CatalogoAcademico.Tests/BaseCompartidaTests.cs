@@ -4,8 +4,16 @@ namespace SistemaDeGestionEscolar.CatalogoAcademico.Tests;
 
 public sealed class BaseCompartidaTests
 {
+    // En la integración de los 3 grupos el inicio ("/") exige sesión; solo Privacy y Error quedan públicas.
+    [Fact]
+    public async Task InicioIntegradoExigeSesion()
+    {
+        await using var app = new AplicacionPrueba();
+        using var client = app.Cliente(null);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/")).StatusCode);
+    }
+
     [Theory]
-    [InlineData("/", "Grupo Panitas")]
     [InlineData("/Privacy", "Privacy")]
     public async Task PaginasDeLaBaseSiguenDisponiblesSinSesionNiBaseDeDatos(string path, string texto)
     {

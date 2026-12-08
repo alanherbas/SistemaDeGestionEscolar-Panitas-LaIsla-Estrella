@@ -11,7 +11,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Estrella.Web.Pages.Estrella.Solicitudes;
 
-public sealed class NuevaModel(ConsultaRecursos consulta, GestionEscolarContext db, RelojEscolar reloj) : DetalleRecursoModel(consulta)
+public sealed class NuevaModel(ConsultaRecursos consulta, EstrellaContext db, RelojEscolar reloj) : DetalleRecursoModel(consulta)
 {
     public bool Presencial => User.IsInRole("Bibliotecario");
     public List<SelectListItem> Personas { get; private set; } = [];

@@ -1,5 +1,6 @@
 @page
 @model global::Estrella.Web.Pages.Cuenta.IniciarSesionModel
+@inject IWebHostEnvironment Entorno
 @{
     Layout = "_LayoutCuenta";
     ViewData["Title"] = "Iniciar sesión";
@@ -40,5 +41,11 @@
         <button class="button button-primary" type="submit">Iniciar sesión</button>
         <span class="loading-note" data-estado-carga hidden role="status">Verificando credenciales…</span>
     </form>
+    @if (Entorno.IsDevelopment())
+    {
+        @* Integración: en desarrollo los usuarios de prueba del script no tienen contraseña (HASH_SIMULADO);
+           el selector de La Isla (/Acceso) abre la misma sesión sin contraseña. *@
+        <p class="account-dev-note">¿Pruebas locales? <a href="/Acceso">Entrar con un usuario de prueba sin contraseña</a></p>
+    }
     <footer class="account-card-footer">Soporte técnico · Secretaría Académica</footer>
 </section>

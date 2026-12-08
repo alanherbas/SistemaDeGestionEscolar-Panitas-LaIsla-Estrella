@@ -5,7 +5,7 @@ namespace Estrella.Infrastructure.Datos;
 
 public static class HistorialPrestamosSql
 {
-    public static IQueryable<PrestamoPorRecurso> PorRecurso(this GestionEscolarContext db)
+    public static IQueryable<PrestamoPorRecurso> PorRecurso(this EstrellaContext db)
     {
         var devoluciones = from detalle in db.DetalleDevolucion.AsNoTracking()
                            join devolucion in db.Devolucion on detalle.IdDevolucion equals devolucion.IdDevolucion

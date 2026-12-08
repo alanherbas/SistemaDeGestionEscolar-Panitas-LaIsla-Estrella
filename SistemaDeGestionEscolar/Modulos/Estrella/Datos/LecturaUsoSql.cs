@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Estrella.Infrastructure.Datos;
 
-internal sealed class LecturaUsoSql(GestionEscolarContext db, ConexionEscolar conexion) : ILecturaUso
+internal sealed class LecturaUsoSql(EstrellaContext db, ConexionEscolar conexion) : ILecturaUso
 {
     private const int LimiteRanking = 8;
 

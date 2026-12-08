@@ -11,17 +11,17 @@ namespace Estrella.Web.Controllers.Api;
 public sealed class RecursosController(ConsultaRecursos consulta, ControlRecurso control) : ControllerBase
 {
     [HttpGet("recursos")]
-    [Authorize(Policy = Politicas.Administracion)]
+    [Authorize(Policy = PoliticasEstrella.Administracion)]
     public Task<IActionResult> Listar([FromQuery] FiltroRecursos filtro, CancellationToken ct) =>
         ListarAsync(filtro, false, ct);
 
     [HttpGet("catalogo")]
-    [Authorize(Policy = Politicas.Portal)]
+    [Authorize(Policy = PoliticasEstrella.Portal)]
     public Task<IActionResult> Catalogo([FromQuery] FiltroRecursos filtro, CancellationToken ct) =>
         ListarAsync(filtro, true, ct);
 
     [HttpGet("recursos/{id:int}")]
-    [Authorize(Policy = Politicas.Administracion)]
+    [Authorize(Policy = PoliticasEstrella.Administracion)]
     public async Task<ActionResult<RecursoDetalle>> Detalle(int id, CancellationToken ct)
     {
         if (id <= 0)
@@ -32,7 +32,7 @@ public sealed class RecursosController(ConsultaRecursos consulta, ControlRecurso
     }
 
     [HttpGet("recursos/{id:int}/disponibilidad")]
-    [Authorize(Policy = Politicas.Administracion)]
+    [Authorize(Policy = PoliticasEstrella.Administracion)]
     public async Task<ActionResult<RecursoDisponibilidad>> Disponibilidad(int id, CancellationToken ct)
     {
         if (id <= 0)
@@ -43,7 +43,7 @@ public sealed class RecursosController(ConsultaRecursos consulta, ControlRecurso
     }
 
     [HttpPost("recursos")]
-    [Authorize(Policy = Politicas.Biblioteca)]
+    [Authorize(Policy = PoliticasEstrella.Biblioteca)]
     public async Task<IActionResult> Registrar([FromBody] DatosRecurso entrada, CancellationToken ct)
     {
         var resultado = await control.RegistrarAsync(Operador, entrada, ct);
@@ -55,7 +55,7 @@ public sealed class RecursosController(ConsultaRecursos consulta, ControlRecurso
     }
 
     [HttpPut("recursos/{id:int}")]
-    [Authorize(Policy = Politicas.Biblioteca)]
+    [Authorize(Policy = PoliticasEstrella.Biblioteca)]
     public async Task<IActionResult> Modificar(int id, [FromBody] DatosRecurso entrada, CancellationToken ct)
     {
         if (id <= 0)
@@ -66,7 +66,7 @@ public sealed class RecursosController(ConsultaRecursos consulta, ControlRecurso
     }
 
     [HttpPatch("recursos/{id:int}/estado")]
-    [Authorize(Policy = Politicas.Biblioteca)]
+    [Authorize(Policy = PoliticasEstrella.Biblioteca)]
     public async Task<IActionResult> CambiarEstado(int id, [FromBody] CambioEstadoRecurso entrada, CancellationToken ct)
     {
         if (id <= 0)
@@ -77,7 +77,7 @@ public sealed class RecursosController(ConsultaRecursos consulta, ControlRecurso
     }
 
     [HttpGet("recursos/{id:int}/ejemplares")]
-    [Authorize(Policy = Politicas.Administracion)]
+    [Authorize(Policy = PoliticasEstrella.Administracion)]
     public async Task<IActionResult> Ejemplares(int id, [FromQuery] FiltroEjemplares filtro, CancellationToken ct)
     {
         if (id <= 0)
@@ -93,7 +93,7 @@ public sealed class RecursosController(ConsultaRecursos consulta, ControlRecurso
     }
 
     [HttpPost("recursos/{id:int}/ejemplares")]
-    [Authorize(Policy = Politicas.Biblioteca)]
+    [Authorize(Policy = PoliticasEstrella.Biblioteca)]
     public async Task<IActionResult> AgregarEjemplares(int id, [FromBody] NuevosEjemplares entrada, CancellationToken ct)
     {
         if (id <= 0)
@@ -111,7 +111,7 @@ public sealed class RecursosController(ConsultaRecursos consulta, ControlRecurso
     }
 
     [HttpPatch("recursos/{id:int}/ejemplares/{idEjemplar:int}/estado")]
-    [Authorize(Policy = Politicas.Biblioteca)]
+    [Authorize(Policy = PoliticasEstrella.Biblioteca)]
     public async Task<IActionResult> CambiarEstadoEjemplar(int id, int idEjemplar, [FromBody] CambioEstadoRecurso entrada,
         CancellationToken ct)
     {

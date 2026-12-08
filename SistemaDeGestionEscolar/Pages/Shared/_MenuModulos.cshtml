@@ -1,0 +1,31 @@
+@model EstiloMenu
+@inject UsuarioActual Usuario
+@*
+    Menú integrado de los 3 grupos (Seguridad/MenuModulos.cs). Lo incluyen los layouts de La Isla,
+    Panitas (general, catálogo y malla) y Estrella; cada uno pasa sus clases CSS en EstiloMenu.
+*@
+@{
+    var estilo = Model ?? new EstiloMenu();
+    var pagina = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    var secciones = MenuModulos.Para(Usuario.Rol);
+    var activa = MenuModulos.Activa(secciones, pagina);
+    string? Clase(bool esActiva) =>
+        string.Join(' ', new[] { estilo.ClaseEnlace, "mi-enlace", esActiva ? estilo.ClaseActivo : null }.Where(c => c is not null));
+}
+<a class="@Clase(pagina == "/Index")" aria-current="@(pagina == "/Index" ? "page" : null)" asp-page="/Index">
+    @if (estilo.ClaseIcono is not null) { <span class="@estilo.ClaseIcono" aria-hidden="true">home</span> }
+    Inicio
+</a>
+@foreach (var seccion in secciones)
+{
+    <p class="@estilo.ClaseSeccion">@seccion.Titulo</p>
+    @foreach (var opcion in seccion.Opciones)
+    {
+        var esActiva = ReferenceEquals(opcion, activa);
+        <a class="@Clase(esActiva)" aria-current="@(esActiva ? "page" : null)" asp-page="@opcion.Pagina"
+           data-grupo="@opcion.Grupo" data-caso-uso="@opcion.CasoUso">
+            @if (estilo.ClaseIcono is not null) { <span class="@estilo.ClaseIcono" aria-hidden="true">@opcion.Icono</span> }
+            @opcion.Texto
+        </a>
+    }
+}

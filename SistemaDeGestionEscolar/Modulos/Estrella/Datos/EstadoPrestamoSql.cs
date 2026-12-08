@@ -4,7 +4,7 @@ namespace Estrella.Infrastructure.Datos;
 
 internal static class EstadoPrestamoSql
 {
-    public static IQueryable<DetallePrestamo> Pendientes(this GestionEscolarContext db) =>
+    public static IQueryable<DetallePrestamo> Pendientes(this EstrellaContext db) =>
         db.DetallePrestamo.Where(d => d.DetalleDevolucion == null
             || d.DetalleDevolucion.IdDevolucionNavigation.IdPrestamo != d.IdPrestamo);
 }

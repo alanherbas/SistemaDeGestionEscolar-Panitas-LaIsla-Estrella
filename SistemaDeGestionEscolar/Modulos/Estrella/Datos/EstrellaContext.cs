@@ -5,9 +5,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Estrella.Infrastructure.Datos;
 
-public partial class GestionEscolarContext : DbContext
+public partial class EstrellaContext : DbContext
 {
-    public GestionEscolarContext(DbContextOptions<GestionEscolarContext> options)
+    public EstrellaContext(DbContextOptions<EstrellaContext> options)
         : base(options)
     {
     }

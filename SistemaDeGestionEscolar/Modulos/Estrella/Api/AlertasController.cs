@@ -12,7 +12,7 @@ namespace Estrella.Web.Controllers.Api;
 public sealed class AlertasController(ControlAlertas alertas) : ControllerBase
 {
     [HttpGet]
-    [Authorize(Policy = Politicas.Administracion)]
+    [Authorize(Policy = PoliticasEstrella.Administracion)]
     public async Task<IActionResult> Consultar([FromQuery] FiltroAlertas filtro, CancellationToken ct)
     {
         var errores = ControlAlertas.Validar(filtro);
@@ -28,7 +28,7 @@ public sealed class AlertasController(ControlAlertas alertas) : ControllerBase
     }
 
     [HttpPost("{id:int}/reenviar")]
-    [Authorize(Policy = Politicas.Biblioteca)]
+    [Authorize(Policy = PoliticasEstrella.Biblioteca)]
     public async Task<IActionResult> Reenviar([Range(1, int.MaxValue)] int id, CancellationToken ct)
     {
         var resultado = await alertas.ReenviarAsync(id, ct);

@@ -7,9 +7,9 @@ using Modelos = SistemaDeGestionEscolar.Modulos.Inscripciones.Models;
 namespace SistemaDeGestionEscolar.Pages.Inscripciones;
 
 /// <summary>CU06 - Historial de modificaciones de una inscripción (quién, cuándo y qué cambió).</summary>
-public class HistorialModel(IConfiguration configuracion) : PageModel
+public class HistorialModel(ModuloInscripciones modulo) : PageModel
 {
-    private readonly ControladorModificarInscripcion controlador = new ModuloInscripciones(configuracion).Modificacion;
+    private readonly ControladorModificarInscripcion controlador = modulo.Modificacion;
 
     public Modelos.InscripcionActual Inscripcion { get; private set; } = null!;
     public List<Modelos.HistorialModificacion> Cambios { get; private set; } = [];

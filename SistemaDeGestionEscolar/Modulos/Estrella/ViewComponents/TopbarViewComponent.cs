@@ -36,6 +36,6 @@ public sealed class TopbarViewComponent(IGestionAcademica gestion, ControlAlerta
             }
         }
 
-        return View("/Pages/Shared/_Topbar.cshtml", new BarraSuperior(titulo, seccion, etiquetaGestion, noLeidas));
+        return View("/Pages/Estrella/Shared/_Topbar.cshtml", new BarraSuperior(titulo, seccion, etiquetaGestion, noLeidas));
     }
 }

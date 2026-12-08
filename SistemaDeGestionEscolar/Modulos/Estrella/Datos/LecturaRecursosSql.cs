@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Estrella.Infrastructure.Datos;
 
-internal sealed class LecturaRecursosSql(GestionEscolarContext db, ConexionEscolar conexion) : ILecturaRecursos
+internal sealed class LecturaRecursosSql(EstrellaContext db, ConexionEscolar conexion) : ILecturaRecursos
 {
     public Task<Pagina<RecursoListado>> ListarAsync(FiltroRecursos filtro, bool catalogo, CancellationToken ct) =>
         conexion.ConsultarAsync(async () =>

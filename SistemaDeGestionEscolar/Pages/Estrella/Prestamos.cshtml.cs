@@ -10,7 +10,7 @@ using Microsoft.Data.SqlClient;
 
 namespace Estrella.Web.Pages.Estrella;
 
-public sealed class PrestamosModel(GestionEscolarContext db, RelojEscolar reloj) : PageModel
+public sealed class PrestamosModel(EstrellaContext db, RelojEscolar reloj) : PageModel
 {
     [BindProperty(SupportsGet = true)] public string? Buscar { get; set; }
     [BindProperty(SupportsGet = true)] public string? Estado { get; set; }

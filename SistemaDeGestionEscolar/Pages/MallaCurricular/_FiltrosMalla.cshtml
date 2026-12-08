@@ -2,5 +2,21 @@
 <form method="get" asp-page="@(Model.EsConsulta ? "/MallaCurricular/Consultar" : "/MallaCurricular/Asignar")" class="filters" id="filtros">
 <div class="field"><label for="IdGestion">Gestión académica</label><select name="IdGestion" id="IdGestion" required><option value="">Seleccionar gestión</option>@foreach(var g in Model.Gestiones){<option value="@g.IdGestion" selected="@(g.IdGestion==Model.IdGestion)">@g.Anio @(!g.Estado ? "(cerrada)" : "")</option>}</select></div>
 <div class="field"><label for="IdCurso">Curso</label><select name="IdCurso" id="IdCurso" required><option value="">Seleccionar curso</option>@foreach(var c in Model.Cursos){<option value="@c.IdCurso" selected="@(c.IdCurso==Model.IdCurso)">@c.Nombre</option>}</select></div>
-<div class="field"><label for="IdParalelo">Paralelo</label><select name="IdParalelo" id="IdParalelo" required><option value="">Seleccionar paralelo</option>@foreach(var p in Model.Paralelos){<option value="@p.IdParalelo" selected="@(p.IdParalelo==Model.IdParalelo)">@p.Nombre</option>}</select></div>
+<div class="field"><label for="IdParalelo">Paralelo</label><select name="IdParalelo" id="IdParalelo" required><option value="">Seleccionar paralelo</option>@foreach(var p in Model.Paralelos){<option value="@p.IdParalelo" data-curso="@p.IdCurso" selected="@(p.IdParalelo==Model.IdParalelo)">@p.Nombre</option>}</select></div>
 <button class="button primary" type="submit">@(Model.EsConsulta ? "Buscar malla" : "Cargar materias")</button></form>
+@* Integración: en el esquema común cada paralelo pertenece a un curso; se muestran solo los del curso elegido. *@
+<script>
+(() => {
+  const curso = document.getElementById('IdCurso'), paralelo = document.getElementById('IdParalelo');
+  if (!curso || !paralelo) return;
+  const filtrar = () => {
+    for (const o of paralelo.options) {
+      if (!o.value) continue;
+      o.hidden = curso.value !== '' && o.dataset.curso !== curso.value;
+      if (o.hidden && o.selected) paralelo.value = '';
+    }
+  };
+  curso.addEventListener('change', filtrar);
+  filtrar();
+})();
+</script>

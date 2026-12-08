@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Estrella.Infrastructure.Datos;
 
-internal sealed class CuentasSql(GestionEscolarContext db, ConexionEscolar conexion) : ICuentasEstrella
+internal sealed class CuentasSql(EstrellaContext db, ConexionEscolar conexion) : ICuentasEstrella
 {
     public Task<IReadOnlyList<CredencialEstrella>> BuscarCredencialesAsync(string usuarioOCorreo, CancellationToken ct) =>
         conexion.ConsultarAsync<IReadOnlyList<CredencialEstrella>>(async () =>

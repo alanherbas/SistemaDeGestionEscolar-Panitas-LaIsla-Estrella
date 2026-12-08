@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using SistemaDeGestionEscolar.Data;
+using SistemaDeGestionEscolar.Seguridad;
 using SistemaDeGestionEscolar.Models;
 
 namespace SistemaDeGestionEscolar.Controllers;

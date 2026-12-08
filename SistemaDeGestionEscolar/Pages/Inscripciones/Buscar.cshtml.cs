@@ -8,9 +8,9 @@ using Modelos = SistemaDeGestionEscolar.Modulos.Inscripciones.Models;
 namespace SistemaDeGestionEscolar.Pages.Inscripciones;
 
 /// <summary>CU06 - FormularioBuscarInscripcionView.</summary>
-public class BuscarModel(IConfiguration configuracion) : PageModel
+public class BuscarModel(ModuloInscripciones modulo) : PageModel
 {
-    private readonly ControladorModificarInscripcion controlador = new ModuloInscripciones(configuracion).Modificacion;
+    private readonly ControladorModificarInscripcion controlador = modulo.Modificacion;
 
     /// <summary>txtCriterio: CI del estudiante o número de inscripción.</summary>
     [BindProperty(SupportsGet = true)] public string? Criterio { get; set; }

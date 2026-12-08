@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Estrella.Infrastructure.Datos;
 
-internal sealed class LecturaHistorialSql(GestionEscolarContext db, ConexionEscolar conexion) : ILecturaHistorial
+internal sealed class LecturaHistorialSql(EstrellaContext db, ConexionEscolar conexion) : ILecturaHistorial
 {
     public Task<ListadoHistorial> ListarAsync(FiltroHistorial filtro, int? idPersona, DateTime ahora, CancellationToken ct) =>
         conexion.ConsultarAsync(async () =>

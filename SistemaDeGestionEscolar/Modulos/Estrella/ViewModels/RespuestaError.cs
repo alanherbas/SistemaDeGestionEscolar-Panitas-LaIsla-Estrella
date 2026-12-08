@@ -9,6 +9,12 @@ internal sealed class RespuestaError(ILogger<RespuestaError> logger) : IExceptio
     public async ValueTask<bool> TryHandleAsync(HttpContext contexto, Exception error, CancellationToken ct)
     {
         var datosNoDisponibles = error is DatosNoDisponiblesException;
+        // Integración: solo atiende las rutas de Estrella (y su excepción propia); los errores de los
+        // demás módulos siguen al manejador general (/Error).
+        var ruta = contexto.Request.Path;
+        if (!datosNoDisponibles && !ruta.StartsWithSegments("/api") && !ruta.StartsWithSegments("/Estrella")
+            && !ruta.StartsWithSegments("/Cuenta"))
+            return false;
         var codigo = datosNoDisponibles ? StatusCodes.Status503ServiceUnavailable : StatusCodes.Status500InternalServerError;
         var titulo = datosNoDisponibles ? "Base de datos no disponible" : "No se pudo completar la operación";
         var detalle = datosNoDisponibles ? "Vuelve a intentar cuando SQL Server esté disponible." : "Vuelve a intentar.";

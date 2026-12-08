@@ -8,6 +8,9 @@ public static class Politicas
     public const string RolSecretario = "Secretario";
     public const string RolEstudiante = "Estudiante";
     public const string RolTutor = "Tutor";
+    public const string RolSubdirector = "Subdirector";
+    public const string RolAdministrativo = "Administrativo";
+    public const string RolBibliotecario = "Bibliotecario";
 
     public const string Profesor = "Profesor";
     public const string Director = "Director";
@@ -15,6 +18,14 @@ public static class Politicas
     public const string Secretaria = "Secretaria";
     public const string Estudiante = "Estudiante";
     public const string EstudianteOTutor = "EstudianteOTutor";
+
+    // Integración: políticas de las pantallas de Panitas (antes no tenían control de acceso).
+    /// <summary>CU05-CU08: registrar, modificar y anular inscripciones; registrar retiros.</summary>
+    public const string GestionInscripciones = "Panitas.GestionInscripciones";
+    /// <summary>CU07: anular inscripción (acción exclusiva de Dirección).</summary>
+    public const string AnularInscripcion = "Panitas.AnularInscripcion";
+    /// <summary>CU03-CU04: asignar y consultar la malla curricular.</summary>
+    public const string MallaCurricular = "Panitas.MallaCurricular";
 
     public const string ClaimIdUsuario = "idUsuario";
     public const string ClaimIdPersona = "idPersona";
@@ -30,5 +41,11 @@ public static class Politicas
         opciones.AddPolicy(EstudianteOTutor, p => p.RequireAuthenticatedUser().RequireClaim(ClaimRol, RolEstudiante, RolTutor));
         opciones.AddPolicy(ProfesorODirector,
             p => p.RequireAuthenticatedUser().RequireClaim(ClaimRol, RolDocente, RolDirector));
+        opciones.AddPolicy(GestionInscripciones, p => p.RequireAuthenticatedUser()
+            .RequireClaim(ClaimRol, RolSecretario, RolAdministrativo, RolDirector, RolSubdirector));
+        opciones.AddPolicy(AnularInscripcion, p => p.RequireAuthenticatedUser()
+            .RequireClaim(ClaimRol, RolDirector, RolSubdirector));
+        opciones.AddPolicy(MallaCurricular, p => p.RequireAuthenticatedUser()
+            .RequireClaim(ClaimRol, RolDirector, RolSubdirector));
     }
 }

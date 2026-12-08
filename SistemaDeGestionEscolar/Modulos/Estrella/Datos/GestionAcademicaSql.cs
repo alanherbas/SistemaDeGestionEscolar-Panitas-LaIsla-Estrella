@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Estrella.Infrastructure.Datos;
 
-internal sealed class GestionAcademicaSql(GestionEscolarContext db, ConexionEscolar conexion) : IGestionAcademica
+internal sealed class GestionAcademicaSql(EstrellaContext db, ConexionEscolar conexion) : IGestionAcademica
 {
     public Task<int?> ObtenerAnioVigenteAsync(CancellationToken ct) =>
         conexion.ConsultarAsync(() =>

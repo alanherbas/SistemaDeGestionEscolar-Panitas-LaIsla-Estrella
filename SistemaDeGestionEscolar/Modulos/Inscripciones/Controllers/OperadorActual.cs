@@ -1,11 +1,11 @@
 namespace SistemaDeGestionEscolar.Modulos.Inscripciones.Controllers;
 
 /// <summary>
-/// PersonalAdministrativo que opera CU05/CU06. Todavía no existe el módulo de inicio de sesión,
-/// así que el usuario se lee de Sesion:IdUsuario (la misma clave que usan los demás módulos).
-/// Cuando exista el login, solo hay que cambiar esta clase.
+/// PersonalAdministrativo que opera CU05/CU06. En la integración de los 3 grupos el usuario ya no se
+/// lee de Sesion:IdUsuario: viene de la sesión iniciada (claim idUsuario), que ModuloInscripciones
+/// recibe de SistemaDeGestionEscolar.Seguridad.UsuarioActual.
 /// </summary>
-public class OperadorActual(IConfiguration configuracion)
+public class OperadorActual(int idUsuario)
 {
-    public int IdUsuario { get; } = configuracion.GetValue("Sesion:IdUsuario", 2);
+    public int IdUsuario { get; } = idUsuario;
 }

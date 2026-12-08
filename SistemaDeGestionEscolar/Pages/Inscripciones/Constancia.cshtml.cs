@@ -7,9 +7,9 @@ using Modelos = SistemaDeGestionEscolar.Modulos.Inscripciones.Models;
 namespace SistemaDeGestionEscolar.Pages.Inscripciones;
 
 /// <summary>VistaConstanciaInscripcion (CU05) y constancia de modificación (CU06).</summary>
-public class ConstanciaModel(IConfiguration configuracion) : PageModel
+public class ConstanciaModel(ModuloInscripciones modulo) : PageModel
 {
-    private readonly InscripcionesRepositorio repositorio = new ModuloInscripciones(configuracion).Repositorio;
+    private readonly InscripcionesRepositorio repositorio = modulo.Repositorio;
 
     public Modelos.Constancia Constancia { get; private set; } = null!;
 

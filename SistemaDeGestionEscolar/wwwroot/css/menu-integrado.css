@@ -1,0 +1,38 @@
+/* Menú integrado de los 3 grupos (Pages/Shared/_MenuModulos.cshtml).
+   Solo define lo común: la fuente de iconos y el estilo por defecto de títulos e iconos.
+   Cada layout pasa sus propias clases para que el menú se vea como su barra lateral. */
+@font-face {
+    font-family: "Material Symbols Outlined";
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+    src: url("../fonts/material-symbols-outlined.woff2") format("woff2");
+}
+
+.mi-icono {
+    font-family: "Material Symbols Outlined";
+    font-weight: normal;
+    font-style: normal;
+    font-size: 20px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    direction: ltr;
+    -webkit-font-feature-settings: "liga";
+    font-feature-settings: "liga";
+    -webkit-font-smoothing: antialiased;
+    flex: none;
+}
+
+.mi-seccion {
+    margin: 1.1rem 0 .35rem;
+    padding: 0 .75rem;
+    font-size: .7rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    opacity: .7;
+}
+
+.mi-enlace { display: flex; align-items: center; gap: .6rem; }

@@ -9,9 +9,8 @@ using Modelos = SistemaDeGestionEscolar.Modulos.Inscripciones.Models;
 namespace SistemaDeGestionEscolar.Pages.Inscripciones;
 
 /// <summary>CU06 - FormularioModificarInscripcionView.</summary>
-public class ModificarModel(IConfiguration configuracion) : PageModel
+public class ModificarModel(ModuloInscripciones modulo) : PageModel
 {
-    private readonly ModuloInscripciones modulo = new(configuracion);
     private ControladorModificarInscripcion controlador => modulo.Modificacion;
     private InscripcionesRepositorio repositorio => modulo.Repositorio;
 

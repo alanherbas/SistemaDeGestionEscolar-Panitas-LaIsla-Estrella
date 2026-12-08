@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Estrella.Web.Controllers.Api;
 
 [ApiController]
-[Authorize(Policy = Politicas.Portal)]
+[Authorize(Policy = PoliticasEstrella.Portal)]
 [Route("api/estrella/notificaciones")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class NotificacionesController(ControlAlertas alertas) : ControllerBase

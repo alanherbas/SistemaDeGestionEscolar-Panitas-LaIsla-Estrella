@@ -21,86 +21,28 @@ else
 
 <partial name="_Mensajes" model="Model" />
 
-<div class="row g-3">
-    @if (Model.Usuario.EsProfesor)
-    {
-        <div class="col-12 col-md-6 col-lg-4">
-            <a class="card tarjeta-caso h-100 text-decoration-none text-body" asp-page="/Calificaciones/Registrar">
-                <div class="card-body"><h2 class="h5">Registrar calificaciones</h2></div>
-            </a>
-        </div>
-        <div class="col-12 col-md-6 col-lg-4">
-            <a class="card tarjeta-caso h-100 text-decoration-none text-body" asp-page="/Calificaciones/Modificar">
-                <div class="card-body"><h2 class="h5">Modificar calificación</h2>
-                <p class="mb-0 text-muted">Corregir una nota con su historial. En periodos cerrados se solicita autorización.</p></div>
-            </a>
-        </div>
-        <div class="col-12 col-md-6 col-lg-4">
-            <a class="card tarjeta-caso h-100 text-decoration-none text-body" asp-page="/Tareas/Asignar">
-                <div class="card-body"><h2 class="h5">Asignar tarea</h2>
-                <p class="mb-0 text-muted">Publicar una tarea en uno o varios cursos.</p></div>
-            </a>
-        </div>
-        <div class="col-12 col-md-6 col-lg-4">
-            <a class="card tarjeta-caso h-100 text-decoration-none text-body" asp-page="/Tareas/Index">
-                <div class="card-body"><h2 class="h5">Tareas del curso</h2>
-                <p class="mb-0 text-muted">Ver, editar o anular las tareas publicadas.</p></div>
-            </a>
-        </div>
-        <div class="col-12 col-md-6 col-lg-4">
-            <a class="card tarjeta-caso h-100 text-decoration-none text-body" asp-page="/Asistencia/Registrar">
-                <div class="card-body"><h2 class="h5">Registrar asistencia</h2>
-                <p class="mb-0 text-muted">Tomar la asistencia de la clase en curso.</p></div>
-            </a>
-        </div>
-        <div class="col-12 col-md-6 col-lg-4">
-            <a class="card tarjeta-caso h-100 text-decoration-none text-body" asp-page="/Asistencia/Justificar">
-                <div class="card-body"><h2 class="h5">Justificar inasistencia</h2>
-                <p class="mb-0 text-muted">Registrar la justificación de una falta o un atraso.</p></div>
-            </a>
-        </div>
-        <div class="col-12 col-md-6 col-lg-4">
-            <a class="card tarjeta-caso h-100 text-decoration-none text-body" asp-page="/Profesor/MisSolicitudes">
-                <div class="card-body"><h2 class="h5">Mis solicitudes</h2>
-                <p class="mb-0 text-muted">Estado de las solicitudes enviadas al Director.</p></div>
-            </a>
-        </div>
-    }
-    @if (Model.Usuario.EsProfesor)
-    {
-        <div class="col-12 col-md-6 col-lg-4">
-            <a class="card tarjeta-caso h-100 text-decoration-none text-body" asp-page="/Reportes/Rendimiento">
-                <div class="card-body"><h2 class="h5">Reporte de rendimiento</h2></div>
-            </a>
-        </div>
-    }
-    @if (Model.Usuario.EsSecretaria)
-    {
-        <div class="col-12 col-md-6 col-lg-4">
-            <a class="card tarjeta-caso h-100 text-decoration-none text-body" asp-page="/Secretaria/Boleta">
-                <div class="card-body"><h2 class="h5">Emitir boleta de calificaciones</h2></div>
-            </a>
-        </div>
-    }
-    @if (Model.Usuario.EsEstudiante)
-    {
-        <div class="col-12 col-md-6 col-lg-4">
-            <a class="card tarjeta-caso h-100 text-decoration-none text-body" asp-page="/Estudiantes/Tareas">
-                <div class="card-body"><h2 class="h5">Tareas y horario</h2></div>
-            </a>
-        </div>
-    }
-    @if (Model.Usuario.EsEstudiante || Model.Usuario.EsTutor)
-    {
-        <div class="col-12 col-md-6 col-lg-4">
-            <a class="card tarjeta-caso h-100 text-decoration-none text-body" asp-page="/Consultas/Calificaciones">
-                <div class="card-body"><h2 class="h5">@(Model.Usuario.EsTutor ? "Calificaciones y asistencia" : "Mis calificaciones")</h2></div>
-            </a>
-        </div>
-    }
-    @if (!Model.Usuario.EsProfesor && !Model.Usuario.EsSecretaria && !Model.Usuario.EsEstudiante && !Model.Usuario.EsTutor)
-    {
-        <div class="col-12"><div class="alert alert-info">Su rol no tiene casos de uso habilitados en este módulo.</div></div>
-    }
-</div>
+@* Integración: las tarjetas salen del menú común (Seguridad/MenuModulos.cs), así cada rol ve
+   los casos de uso de los 3 grupos que puede abrir. *@
+var secciones = MenuModulos.Para(Model.Usuario.Rol);
+@foreach (var seccion in secciones)
+{
+    <h2 class="h5 mt-4 mb-3">@seccion.Titulo</h2>
+    <div class="row g-3">
+        @foreach (var opcion in seccion.Opciones)
+        {
+            <div class="col-12 col-md-6 col-lg-4">
+                <a class="card tarjeta-caso h-100 text-decoration-none text-body" asp-page="@opcion.Pagina">
+                    <div class="card-body">
+                        <h3 class="h6 mb-1">@opcion.Texto</h3>
+                        <p class="mb-0 text-muted small">@(opcion.CasoUso is null ? "" : opcion.CasoUso + " · ")Grupo @opcion.Grupo</p>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+}
+@if (secciones.Count == 0)
+{
+    <div class="alert alert-info">Su rol no tiene casos de uso habilitados.</div>
+}
 }

@@ -496,3 +496,5 @@ artifacts/
 **/appsettings.*.local.json
 **/CONTEXTO*/
 /src/
+# Contraseñas de las cuentas de prueba creadas en la base local (no se suben)
+*.local.txt

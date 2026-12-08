@@ -158,3 +158,12 @@ Si Microsoft Edge ya está instalado, puede omitirse la instalación de Chromium
 Se verifica registro, consulta, edición y bajas, restricciones y duplicados, conservación de referencias, catálogos, inscripciones que impiden una baja y creación concurrente del mismo código. La autenticación de pruebas se inyecta en el host de pruebas y permite verificar también respuestas 401/403 y protección antifalsificación.
 
 La suite contiene 48 pruebas al incorporar las comprobaciones de compatibilidad con la base: portada y privacidad accesibles, recursos propios servidos correctamente, estado de salud independiente de SQL y navegación desde el layout compartido al layout del catálogo. El host de pruebas activa `UseStaticWebAssets()` para resolver también las URL con huella que genera `MapStaticAssets`; el recorrido de navegador comprueba que scripts, estilos y fuentes no devuelvan errores HTTP.
+
+## En la integración de los 3 grupos
+
+La sesión ya existe: la emite el inicio de sesión integrado (`/Cuenta/IniciarSesion`, o `/Acceso` en
+Development) con un único esquema de cookies registrado en `Program.cs`. `ModuloCatalogoAcademico.cs` dejó de
+registrar su propia cookie, su antifalsificación y `UseCatalogoAcademico`; conserva sus servicios, la convención de
+`/Academico`, la política `AdministrarCatalogoAcademico` y `MapCatalogoAcademicoModulo`.
+`AddCatalogoAcademico()` debe llamarse **después** de `AddRazorPages()`; si va antes, se pierde la convención que
+protege `/Academico`.

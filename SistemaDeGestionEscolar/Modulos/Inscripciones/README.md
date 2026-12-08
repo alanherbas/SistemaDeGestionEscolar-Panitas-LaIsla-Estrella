@@ -71,3 +71,10 @@ dejar la 9.0.21 produce el error NU1605 (bajada de versión). Así la solución 
 - Inicio de sesión real: cambiar solo `OperadorActual`.
 - Envío real de notificaciones (hoy quedan en estado Pendiente con canal Sistema).
 - Paso de inscripción Pendiente a Activa (pago/documentación) no está definido en los CU.
+
+## En la integración de los 3 grupos
+
+`Sesion:IdUsuario` ya no existe. El usuario que registra o modifica una inscripción es el de la sesión
+iniciada (`Seguridad/UsuarioActual`, claim `idUsuario`). `ModuloInscripciones` se registra en DI y recibe ese
+usuario; `OperadorActual` lo usa para la auditoría. Acceso: política `GestionInscripciones`
+(Secretario, Administrativo, Director y Subdirector).

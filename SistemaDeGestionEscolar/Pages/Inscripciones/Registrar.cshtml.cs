@@ -9,9 +9,8 @@ using Modelos = SistemaDeGestionEscolar.Modulos.Inscripciones.Models;
 namespace SistemaDeGestionEscolar.Pages.Inscripciones;
 
 /// <summary>CU05 - FormularioRegistrarInscripcionView y VistaParalelosAlternativos.</summary>
-public class RegistrarModel(IConfiguration configuracion) : PageModel
+public class RegistrarModel(ModuloInscripciones modulo) : PageModel
 {
-    private readonly ModuloInscripciones modulo = new(configuracion);
     private ControladorRegistrarInscripcion controlador => modulo.Registro;
     private InscripcionesRepositorio repositorio => modulo.Repositorio;
 

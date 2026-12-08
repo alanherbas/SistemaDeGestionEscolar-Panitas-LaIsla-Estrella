@@ -1,12 +1,12 @@
-﻿@inject SistemaDeGestionEscolar.Data.UsuarioActual Usuario
+@inject UsuarioActual Usuario
 @{
     var titulo = ViewData["Title"] as string ?? "Inicio";
     var seccion = ViewData["Seccion"] as string ?? "Inicio";
     var ruta = ViewData["Ruta"] as string ?? "Inicio";
     var gestion = ViewData["Gestion"] as string ?? $"Gestión {DateTime.Today.Year}";
-    var (nombreUsuario, rolUsuario) = await Usuario.ObtenerDatosAsync();
+    var nombreUsuario = Usuario.Nombre;
+    var rolUsuario = Usuario.Rol;
     var iniciales = string.Concat(nombreUsuario.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
-    string? Actual(string nombre) => seccion == nombre ? "page" : null;
 }
 <!DOCTYPE html>
 <html lang="es">
@@ -24,12 +24,7 @@
             <div><strong>SGE</strong><span>U.E. Simón Bolívar</span></div>
         </div>
         <nav class="nav" aria-label="Menú principal">
-            <p class="nav-title">Principal</p>
-            <a asp-page="/Index" aria-current="@Actual("Inicio")"><span class="icon" aria-hidden="true">grid_view</span>Inicio</a>
-            <p class="nav-title">Inscripciones</p>
-            <a asp-page="/Director/EstudiantesInscritos" aria-current="@Actual("Estudiantes inscritos")"><span class="icon" aria-hidden="true">groups</span>Estudiantes inscritos</a>
-            <a asp-page="/Inscripciones/Index" aria-current="@Actual("Gestión de inscripciones")"><span class="icon" aria-hidden="true">assignment</span>Gestión de inscripciones</a>
-            <a asp-page="/Retiros/Index" aria-current="@Actual("Retiros de estudiantes")"><span class="icon" aria-hidden="true">person_remove</span>Retiros de estudiantes</a>
+            <partial name="_MenuModulos" model='new EstiloMenu(ClaseSeccion: "nav-title", ClaseIcono: "icon")' />
         </nav>
     </aside>
     <div class="main">
@@ -44,6 +39,9 @@
                     <div class="avatar" aria-hidden="true">@iniciales</div>
                     <div><strong>@nombreUsuario</strong><span>@rolUsuario</span></div>
                 </div>
+                <form method="post" asp-page="/Cuenta/CerrarSesion">
+                    <button class="btn btn-secondary" type="submit"><span class="icon" aria-hidden="true">logout</span>Cerrar sesión</button>
+                </form>
             </div>
         </header>
         <main id="contenido" class="content">

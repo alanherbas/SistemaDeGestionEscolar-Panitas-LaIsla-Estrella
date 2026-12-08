@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 namespace Estrella.Infrastructure.Datos;
 
 /// <summary>Escrituras del CU01 sobre Recurso, Libro, MaterialDidactico y Ejemplar, con registro en Auditoria.</summary>
-internal sealed class EscrituraRecursosSql(GestionEscolarContext db, ConexionEscolar conexion) : IEscrituraRecursos
+internal sealed class EscrituraRecursosSql(EstrellaContext db, ConexionEscolar conexion) : IEscrituraRecursos
 {
     private const int LargoValorAuditoria = 400;
 

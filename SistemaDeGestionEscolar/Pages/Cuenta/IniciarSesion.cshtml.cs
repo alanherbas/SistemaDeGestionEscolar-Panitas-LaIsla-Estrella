@@ -63,8 +63,10 @@ public sealed class IniciarSesionModel(AccesoEstrella acceso) : PageModel
         {
             var destino = Url.Content(ReturnUrl)!;
             var ruta = destino.Split('?', '#')[0];
+            // Integración: las pantallas de Estrella conservan su lista blanca; las de Panitas y La Isla
+            // se validan con las políticas de autorización al abrirlas.
             if (PathString.FromUriComponent(ruta).StartsWithSegments(Request.PathBase, out var relativa)
-                && Navegacion.PuedeVolver(relativa.Value ?? "/", rol))
+                && (!relativa.StartsWithSegments("/Estrella") || Navegacion.PuedeVolver(relativa.Value ?? "/", rol)))
             {
                 return LocalRedirect(destino);
             }

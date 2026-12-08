@@ -23,14 +23,27 @@ internal sealed class SesionCookie(AccesoEstrella acceso) : CookieAuthentication
     public static OperadorRecursos OperadorRecursosDe(ClaimsPrincipal usuario) =>
         new(UsuarioDe(usuario), usuario.FindFirstValue(ClaimTypes.Role));
 
+    // Integración: el principal lo arma la sesión única de los 3 grupos (incluye los claims de Estrella).
     public static ClaimsPrincipal CrearPrincipal(IdentidadEstrella identidad) =>
-        new(new ClaimsIdentity(
-        [
-            new(IdUsuario, identidad.IdUsuario.ToString(CultureInfo.InvariantCulture)),
-            new(IdPersona, identidad.IdPersona.ToString(CultureInfo.InvariantCulture)),
-            new(ClaimTypes.Name, identidad.Nombre),
-            new(ClaimTypes.Role, identidad.Rol)
-        ], CookieAuthenticationDefaults.AuthenticationScheme));
+        global::SistemaDeGestionEscolar.Seguridad.Sesion.CrearPrincipal(
+            identidad.IdUsuario, identidad.IdPersona, identidad.Nombre, identidad.Rol);
+
+    // Integración: las rutas /api (Estrella y catálogo de Alan) responden 401/403; las páginas redirigen.
+    public override Task RedirectToLogin(RedirectContext<CookieAuthenticationOptions> context)
+    {
+        if (!global::SistemaDeGestionEscolar.Seguridad.Sesion.EsApi(context.Request))
+            return base.RedirectToLogin(context);
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        return Task.CompletedTask;
+    }
+
+    public override Task RedirectToAccessDenied(RedirectContext<CookieAuthenticationOptions> context)
+    {
+        if (!global::SistemaDeGestionEscolar.Seguridad.Sesion.EsApi(context.Request))
+            return base.RedirectToAccessDenied(context);
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        return Task.CompletedTask;
+    }
 
     public override async Task ValidatePrincipal(CookieValidatePrincipalContext context)
     {

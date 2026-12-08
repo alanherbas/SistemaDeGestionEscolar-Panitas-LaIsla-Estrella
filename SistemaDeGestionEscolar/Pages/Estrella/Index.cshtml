@@ -50,12 +50,20 @@
 <div class="split-grid page-section">
     <section class="card section-card">
         <h2>Inscripciones</h2>
-        <p>Integración pendiente con Panitas.</p>
-        <div class="button-row">
-            <button class="button button-secondary" disabled>Nueva inscripción</button>
-            <button class="button button-secondary" disabled>Estudiantes inscritos</button>
-            <button class="button button-secondary" disabled>Retiros y anulaciones</button>
-        </div>
+        @* Integración: estos accesos llevan a los casos de uso de Panitas (CU05, CU09, CU07-CU08). *@
+        @if (User.IsInRole(RolesEstrella.Director))
+        {
+            <p>Módulo del Grupo Panitas.</p>
+            <div class="button-row">
+                <a class="button button-secondary" asp-page="/Inscripciones/Registrar">Nueva inscripción</a>
+                <a class="button button-secondary" asp-page="/Director/EstudiantesInscritos">Estudiantes inscritos</a>
+                <a class="button button-secondary" asp-page="/Retiros/Index">Retiros y anulaciones</a>
+            </div>
+        }
+        else
+        {
+            <p>Módulo del Grupo Panitas: lo atienden Secretaría y Dirección.</p>
+        }
     </section>
     <section class="card section-card">
         <h2>Utilización de recursos didácticos</h2>

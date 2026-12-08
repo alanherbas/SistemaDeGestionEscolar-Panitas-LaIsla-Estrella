@@ -1,6 +1,4 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SistemaDeGestionEscolar.Datos;
@@ -36,24 +34,16 @@ public class IndexModel(GestionEscolarContext db, IWebHostEnvironment entorno) :
             return Page();
         }
 
+        // Misma sesión que el inicio de sesión con contraseña (Seguridad/Sesion.cs): sirve a los 3 grupos.
         var nombre = usuario.Persona?.NombreCompleto ?? usuario.NombreUsuario;
-        var claims = new List<Claim>
-        {
-            new(Politicas.ClaimIdUsuario, usuario.IdUsuario.ToString()),
-            new(Politicas.ClaimNombre, nombre),
-            new(Politicas.ClaimRol, usuario.Rol.Nombre),
-            new(ClaimTypes.Name, nombre)
-        };
-        if (usuario.IdPersona is not null) claims.Add(new Claim(Politicas.ClaimIdPersona, usuario.IdPersona.Value.ToString()));
-
-        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
-            new ClaimsPrincipal(new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme)));
+        await HttpContext.SignInAsync(Sesion.Esquema,
+            Sesion.CrearPrincipal(usuario.IdUsuario, usuario.IdPersona, nombre, usuario.Rol.Nombre));
         return RedirectToPage("/Index");
     }
 
     public async Task<IActionResult> OnPostSalirAsync()
     {
-        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        await HttpContext.SignOutAsync(Sesion.Esquema);
         return RedirectToPage("/Acceso/Index");
     }
 

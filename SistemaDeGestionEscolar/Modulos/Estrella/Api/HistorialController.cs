@@ -13,12 +13,12 @@ namespace Estrella.Web.Controllers.Api;
 public sealed class HistorialController(ConsultaHistorial consulta) : ControllerBase
 {
     [HttpGet("mio")]
-    [Authorize(Policy = Politicas.Portal)]
+    [Authorize(Policy = PoliticasEstrella.Portal)]
     public async Task<IActionResult> Mio([FromQuery] FiltroHistorial filtro, CancellationToken ct) =>
         SesionCookie.PersonaDe(User) is int idPersona ? await ListarAsync(filtro, idPersona, ct) : Forbid();
 
     [HttpGet]
-    [Authorize(Policy = Politicas.Administracion)]
+    [Authorize(Policy = PoliticasEstrella.Administracion)]
     public Task<IActionResult> General([FromQuery] FiltroHistorial filtro, CancellationToken ct) =>
         ListarAsync(filtro, null, ct);
 

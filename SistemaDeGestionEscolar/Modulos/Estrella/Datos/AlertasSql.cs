@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Estrella.Infrastructure.Datos;
 
-internal sealed class AlertasSql(GestionEscolarContext db, ConexionEscolar conexion) : IAlertasEstrella
+internal sealed class AlertasSql(EstrellaContext db, ConexionEscolar conexion) : IAlertasEstrella
 {
     public Task<AvisosPersonales> PersonalesAsync(int idPersona, FiltroAvisos filtro, CancellationToken ct) =>
         conexion.ConsultarAsync(async () =>

@@ -46,7 +46,7 @@ public sealed class AlertasModel(ControlAlertas alertas, IAuthorizationService a
     private async Task<IActionResult> OperarAsync(FiltroAlertas filtro, bool idValido,
         Func<Task<(ResultadoAlerta Estado, string Mensaje)>> ejecutar, CancellationToken ct)
     {
-        if (!(await autorizacion.AuthorizeAsync(User, Politicas.Biblioteca)).Succeeded)
+        if (!(await autorizacion.AuthorizeAsync(User, PoliticasEstrella.Biblioteca)).Succeeded)
             return Forbid();
 
         Filtro = filtro;

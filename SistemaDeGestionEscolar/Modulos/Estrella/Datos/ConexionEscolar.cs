@@ -9,17 +9,20 @@ using Estrella.Application.Uso;
 using Estrella.Infrastructure.Datos;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Estrella.Infrastructure;
 
 public static class RegistroInfrastructure
 {
-    public static IServiceCollection AgregarDatosEscolares(this IServiceCollection services, string? cadena)
+    /// <summary>Usa ConnectionStrings:GestionEscolar, la misma base de los 3 grupos (leída al crear el servicio).</summary>
+    public static IServiceCollection AgregarDatosEscolares(this IServiceCollection services)
     {
-        var conexion = new ConexionEscolar(cadena);
-        services.AddSingleton(conexion);
-        services.AddDbContext<GestionEscolarContext>(options => options.UseSqlServer(conexion.Cadena));
+        services.AddSingleton(sp => new ConexionEscolar(
+            sp.GetRequiredService<IConfiguration>().GetConnectionString("GestionEscolar")));
+        services.AddDbContext<EstrellaContext>((sp, options) =>
+            options.UseSqlServer(sp.GetRequiredService<ConexionEscolar>().Cadena));
         services.AddScoped<ICuentasEstrella, CuentasSql>();
         services.AddScoped<ILecturaRecursos, LecturaRecursosSql>();
         services.AddScoped<IEscrituraRecursos, EscrituraRecursosSql>();

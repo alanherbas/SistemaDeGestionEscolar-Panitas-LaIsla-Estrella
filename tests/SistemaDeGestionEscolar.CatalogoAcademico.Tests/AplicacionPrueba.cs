@@ -54,9 +54,9 @@ public sealed class AutenticacionPrueba(IOptionsMonitor<AuthenticationSchemeOpti
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
         if (!Request.Headers.TryGetValue("X-Test-Role", out var rol)) return Task.FromResult(AuthenticateResult.NoResult());
-        var principal = new ClaimsPrincipal(new ClaimsIdentity(new[] {
-            new Claim(ClaimTypes.NameIdentifier, "1"), new Claim(ClaimTypes.Name, "Directora"), new Claim(ClaimTypes.Role, rol.ToString())
-        }, Scheme.Name));
+        // Mismos claims que emite la sesión real de la integración (idUsuario, nombre, rol, Name y Role).
+        var claims = SistemaDeGestionEscolar.Seguridad.Sesion.CrearPrincipal(1, null, "Directora", rol.ToString()).Claims;
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, Scheme.Name, ClaimTypes.Name, ClaimTypes.Role));
         return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(principal, Scheme.Name)));
     }
 }
