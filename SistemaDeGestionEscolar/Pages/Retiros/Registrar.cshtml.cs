@@ -34,6 +34,12 @@ public class RegistrarModel : PageModel
     public ResumenEstudiante? Resumen { get; private set; }
     public bool PedirConfirmacion { get; private set; }
     public DateTime Hoy => _controlador.Hoy;
+    public bool CorrespondeAnular { get; private set; }
+    public DateTime FechaMinima { get; private set; }
+    public DateTime FechaMaxima { get; private set; }
+
+    /// <summary>En los resultados de búsqueda: true si esa inscripción se da de baja anulándola (CU07).</summary>
+    public bool SeAnula(Inscripcion inscripcion) => _controlador.CorrespondeAnular(inscripcion);
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
@@ -44,7 +50,7 @@ public class RegistrarModel : PageModel
                 TempData["Error"] = "No existe un estudiante con los datos proporcionados.";
                 return RedirectToPage("Registrar");
             }
-            Solicitud = new SolicitudRetiro { IdInscripcion = id, Fecha = Hoy, Tipo = TipoRetiro.Retiro };
+            Solicitud = new SolicitudRetiro { IdInscripcion = id, Fecha = FechaMaxima, Tipo = TipoRetiro.Retiro };
         }
         else if (!string.IsNullOrWhiteSpace(Buscar))
         {
@@ -92,6 +98,9 @@ public class RegistrarModel : PageModel
         if (Inscripcion is null) return false;
         Id = idInscripcion;
         MotivoNoPermitido = _controlador.ValidarRetiro(Inscripcion);
+        CorrespondeAnular = _controlador.CorrespondeAnular(Inscripcion);
+        FechaMinima = RetirosController.FechaMinima(Inscripcion);
+        FechaMaxima = _controlador.FechaMaxima(Inscripcion);
         Resumen = await _controlador.ResumenAsync(Inscripcion, ct);
         ViewData["Gestion"] = $"Gestión {Inscripcion.Gestion.Anio}";
         return true;

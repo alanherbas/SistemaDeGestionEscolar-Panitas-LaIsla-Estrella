@@ -71,14 +71,33 @@ public class RetirosController
         };
     }
 
-    /// <summary>Extensión 5.a: el estudiante debe tener una inscripción activa. Devuelve null si se puede retirar.</summary>
+    /// <summary>
+    /// Extensión 5.a: el estudiante debe tener una inscripción activa en una gestión cuyas clases ya iniciaron.
+    /// Antes del inicio de clases la baja se hace con Anular inscripción (CU07). Devuelve null si se puede retirar.
+    /// </summary>
     public string? ValidarRetiro(Inscripcion inscripcion)
     {
+        if (CorrespondeAnular(inscripcion))
+            return $"Las clases de la gestión {inscripcion.Gestion.Anio} empiezan el {inscripcion.Gestion.FechaInicioClases:dd/MM/yyyy}, " +
+                   $"así que todavía no se puede registrar un retiro. Para dar de baja la inscripción {inscripcion.Codigo}, anúlela.";
         if (!inscripcion.PermiteRetiro)
             return $"{inscripcion.Estudiante.NombreCompleto} no posee una inscripción activa " +
                    $"({inscripcion.Codigo} está {inscripcion.Estado.ToLowerInvariant()}). No se puede registrar el retiro.";
         return null;
     }
+
+    /// <summary>True si las clases de la gestión no empezaron y la inscripción todavía se puede anular (CU07).</summary>
+    public bool CorrespondeAnular(Inscripcion inscripcion) => inscripcion.ValidarAnulacion(Hoy);
+
+    /// <summary>Primera fecha efectiva válida: el inicio de la gestión o la fecha de inscripción, la que sea posterior.</summary>
+    public static DateTime FechaMinima(Inscripcion inscripcion) =>
+        inscripcion.FechaInscripcion.Date > inscripcion.Gestion.FechaInicio.Date
+            ? inscripcion.FechaInscripcion.Date
+            : inscripcion.Gestion.FechaInicio.Date;
+
+    /// <summary>Última fecha efectiva válida: hoy, sin pasar del fin de la gestión.</summary>
+    public DateTime FechaMaxima(Inscripcion inscripcion) =>
+        Hoy < inscripcion.Gestion.FechaFin.Date ? Hoy : inscripcion.Gestion.FechaFin.Date;
 
     /// <summary>Valida los datos del formulario P26. Devuelve los errores por campo.</summary>
     public Dictionary<string, string> ValidarDatos(SolicitudRetiro s, Inscripcion inscripcion)

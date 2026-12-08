@@ -5,8 +5,9 @@
 
    Llena la gestión 2026 como si el año escolar estuviera por terminar:
    · Panitas : más materias, cursos y paralelos, mallas, 38 estudiantes con
-               sus tutores, inscripciones 2026 (activas, pendiente, retiro y
-               traslado) e inscripciones 2027 que todavía se pueden anular.
+               sus tutores e inscripciones 2026 (activas, pendiente, retiro y
+               traslado). Las inscripciones 2027 que se pueden anular (CU07)
+               son las del script 02: aquí no se agregan más.
    · La Isla : 5 docentes nuevos y un subdirector, asignaciones y horario de
                lunes a viernes, notas de los 3 trimestres, tareas con entregas,
                asistencia de noviembre y diciembre, justificaciones y
@@ -232,7 +233,7 @@ DECLARE @uSecretaria INT = (SELECT idUsuario FROM Usuario WHERE nombreUsuario = 
 DECLARE @uDirectora  INT = (SELECT idUsuario FROM Usuario WHERE nombreUsuario = N'mquiroga');
 
 /* --------------------------------------------------------------------------
-   5. Inscripciones 2026 y 2027 con constancias y auditoría (Panitas CU05-CU09)
+   5. Inscripciones 2026 con constancias y auditoría (Panitas CU05-CU09)
    -------------------------------------------------------------------------- */
 DECLARE @insNuevas TABLE (idInscripcion INT PRIMARY KEY, idEstudiante INT, idParalelo INT, idGestion INT,
                           fecha DATETIME2(0), idUsuario INT);
@@ -246,33 +247,6 @@ SELECT p.idPersona, pa.idParalelo, @g2026, @uSecretaria,
        CASE WHEN e.estado = N'Pendiente' THEN 0 ELSE 350 END,
        CASE WHEN e.estado = N'Pendiente' OR e.n IN (8, 24, 36) THEN 0 ELSE 1 END
 FROM @est e JOIN Persona p ON p.ci = e.ci JOIN @par pa ON pa.clave = e.par;
-
--- 2027: promociones ya registradas (las clases empiezan el 01/02/2027: se pueden anular, CU07)
-INSERT INTO Inscripcion (idEstudiante, idParalelo, idGestion, idUsuarioRegistro, fechaInscripcion, estado, pagoInicial, documentacionCompleta)
-OUTPUT inserted.idInscripcion, inserted.idEstudiante, inserted.idParalelo, inserted.idGestion, inserted.fechaInscripcion, inserted.idUsuarioRegistro
-INTO @insNuevas
-SELECT p.idPersona, pa.idParalelo, @g2027, @uSecretaria, v.fecha, v.estado,
-       CASE WHEN v.estado = N'Pendiente' THEN 0 ELSE 350 END,
-       CASE WHEN v.estado = N'Pendiente' THEN 0 ELSE 1 END
-FROM (VALUES
-        (N'13457001', N'p2A', CAST('2026-11-16T09:00:00' AS DATETIME2(0)), N'Activa'),
-        (N'13457002', N'p2A', CAST('2026-11-16T09:20:00' AS DATETIME2(0)), N'Activa'),
-        (N'13457003', N'p2A', CAST('2026-11-17T10:10:00' AS DATETIME2(0)), N'Activa'),
-        (N'13457004', N'p2A', CAST('2026-11-18T08:45:00' AS DATETIME2(0)), N'Pendiente'),
-        (N'13457005', N'p2A', CAST('2026-11-19T11:30:00' AS DATETIME2(0)), N'Activa'),
-        (N'13456782', N'p2A', CAST('2026-11-20T09:40:00' AS DATETIME2(0)), N'Activa'),
-        (N'13457010', N'p2B', CAST('2026-11-23T08:50:00' AS DATETIME2(0)), N'Activa'),
-        (N'13457011', N'p2B', CAST('2026-11-24T09:15:00' AS DATETIME2(0)), N'Activa'),
-        (N'13457012', N'p2B', CAST('2026-11-25T10:00:00' AS DATETIME2(0)), N'Activa'),
-        (N'13457030', N'p1A', CAST('2026-12-01T14:00:00' AS DATETIME2(0)), N'Activa'),
-        (N'13457031', N'p1A', CAST('2026-12-02T14:30:00' AS DATETIME2(0)), N'Activa'),
-        (N'13457032', N'p1B', CAST('2026-12-03T15:10:00' AS DATETIME2(0)), N'Pendiente'),
-        (N'13457035', N'p1B', CAST('2026-12-04T16:00:00' AS DATETIME2(0)), N'Activa')
-     ) v(ci, par, fecha, estado)
-JOIN Persona p ON p.ci = v.ci
-JOIN @par pa ON pa.clave = v.par
-WHERE NOT EXISTS (SELECT 1 FROM Inscripcion i WHERE i.idEstudiante = p.idPersona AND i.idGestion = @g2027
-                  AND i.estado IN (N'Pendiente', N'Activa'));
 
 INSERT INTO Constancia (idInscripcion, nroConstancia, tipo, codigoVerificacion, fechaEmision, detalle)
 SELECT n.idInscripcion,

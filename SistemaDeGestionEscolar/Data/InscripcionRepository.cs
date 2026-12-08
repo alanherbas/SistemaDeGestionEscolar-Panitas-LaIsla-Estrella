@@ -64,7 +64,7 @@ public class InscripcionRepository
                    OR (p.apellidos + N' ' + p.nombres) LIKE @patron
                    OR (p.apellidos + N', ' + p.nombres) LIKE @patron
                    OR (N'INS-' + CAST(g.anio AS NVARCHAR(4)) + N'-' + RIGHT(N'0000' + CAST(i.idInscripcion AS NVARCHAR(10)), 5)) LIKE @patron)
-            ORDER BY g.anio DESC, p.apellidos, p.nombres
+            ORDER BY CASE WHEN g.estado = N'EnCurso' THEN 0 ELSE 1 END, g.anio DESC, p.apellidos, p.nombres
             """;
         await using var cn = await _conexion.AbrirAsync(ct);
         await using var cmd = new SqlCommand(sql, cn);

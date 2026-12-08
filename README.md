@@ -26,8 +26,9 @@ Desde la raíz del repositorio, en este orden:
 2. `02` agrega los casos de prueba de CU07/CU08.
 3. `03` carga los **datos de la exposición**: un año escolar 2026 casi terminado. Incluye 38 estudiantes más con sus
    tutores, docentes nuevos y un subdirector, notas de los tres trimestres, tareas con entregas, asistencia de
-   noviembre y diciembre, justificaciones, inscripciones 2027 que se pueden anular y movimiento de la biblioteca
-   (préstamos devueltos, en curso y vencidos, solicitudes y multas). Si los datos ya están, no hace nada.
+   noviembre y diciembre, justificaciones y movimiento de la biblioteca (préstamos devueltos, en curso y vencidos,
+   solicitudes y multas). Si los datos ya están, no hace nada. Las únicas inscripciones 2027 son las cuatro del
+   script `02`: como esas clases empiezan el 01/02/2027, se dan de baja con **Anular**, no con Registrar retiro.
 
 ```powershell
 sqlcmd -S localhost -E -I -f 65001 -i database\01_GestionEscolar_3Grupos_SQLServer.sql

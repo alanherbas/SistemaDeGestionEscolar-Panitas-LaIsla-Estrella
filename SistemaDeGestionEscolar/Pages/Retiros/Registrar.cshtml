@@ -48,7 +48,8 @@
                                 <td>@e.Curso — "@e.Paralelo" <span class="small muted">(@e.Gestion.Anio)</span></td>
                                 <td><span class="badge @(e.Estado == "Activa" ? "badge-success" : e.Estado == "Pendiente" ? "badge-warning" : "")">@e.Estado</span></td>
                                 <td class="actions">
-                                    @if (e.PermiteRetiro) { <a asp-page="Registrar" asp-route-id="@e.IdInscripcion" class="link">Seleccionar</a> }
+                                    @if (Model.SeAnula(e)) { <a asp-page="/Inscripciones/Anular" asp-route-id="@e.IdInscripcion" class="link link-danger" title="Las clases de @e.Gestion.Anio aún no empiezan: corresponde anular la inscripción">Anular</a> }
+                                    else if (e.PermiteRetiro) { <a asp-page="Registrar" asp-route-id="@e.IdInscripcion" class="link">Seleccionar</a> }
                                     else { <span class="small muted">Sin inscripción activa</span> }
                                 </td>
                             </tr>
@@ -78,11 +79,18 @@ else
             @if (Model.MotivoNoPermitido is not null)
             {
                 <div class="panel-body">
-                    <div class="alert alert-error" role="alert"><span class="icon" aria-hidden="true">block</span>
-                        <div><strong>No se puede registrar el retiro</strong>@Model.MotivoNoPermitido</div></div>
+                    <div class="alert @(Model.CorrespondeAnular ? "alert-warning" : "alert-error")" role="alert"><span class="icon" aria-hidden="true">@(Model.CorrespondeAnular ? "event_busy" : "block")</span>
+                        <div><strong>@(Model.CorrespondeAnular ? "Corresponde anular la inscripción" : "No se puede registrar el retiro")</strong>@Model.MotivoNoPermitido</div></div>
                     <div style="display:flex;gap:8px;justify-content:flex-end">
                         <a asp-page="Registrar" class="btn">Buscar otro estudiante</a>
-                        <a asp-page="Index" class="btn btn-primary">Volver al historial</a>
+                        @if (Model.CorrespondeAnular)
+                        {
+                            <a asp-page="/Inscripciones/Anular" asp-route-id="@i.IdInscripcion" class="btn btn-primary"><span class="icon" aria-hidden="true">cancel</span>Anular inscripción</a>
+                        }
+                        else
+                        {
+                            <a asp-page="Index" class="btn btn-primary">Volver al historial</a>
+                        }
                     </div>
                 </div>
             }
@@ -103,7 +111,7 @@ else
                     <div class="form-grid">
                         <div>
                             <label class="label" asp-for="Solicitud.Fecha">Fecha efectiva de retiro</label>
-                            <input class="field" asp-for="Solicitud.Fecha" type="date" max="@Model.Hoy.ToString("yyyy-MM-dd")" required />
+                            <input class="field" asp-for="Solicitud.Fecha" type="date" min="@Model.FechaMinima.ToString("yyyy-MM-dd")" max="@Model.FechaMaxima.ToString("yyyy-MM-dd")" required />
                             <span asp-validation-for="Solicitud.Fecha"></span>
                         </div>
                         <div>
